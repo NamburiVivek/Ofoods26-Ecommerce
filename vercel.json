@@ -12,6 +12,7 @@
     { "src": "/robots.txt", "dest": "/robots.txt" },
     { "src": "/sitemap.xml", "dest": "/sitemap.xml" },
     { "src": "/", "dest": "frontend/index.html" },
+    { "src": "/admin", "dest": "frontend/Admin.html" },
     { "src": "/images/(.*)", "dest": "frontend/images/$1" },
     { "src": "/(.*\\.html)", "dest": "frontend/$1" },
     { "src": "/(.*\\.css)", "dest": "frontend/$1" },

@@ -99,15 +99,12 @@ body{
 </div>
 
 <script>
-const ADMIN_EMAIL_HASH = 'c8275c220a1697f7af49fd5d3e0e9b2cbcca149ba4c047b621eb9799a29a247d';
-const ADMIN_PASSWORD_HASH = 'fad0d7ce16976101b431dfcf43de16e8ef83cac49f411dcab81aa366062e0ec7';
+const API = (location.protocol === 'file:') ? 'https://ofoods26-ecommerce.vercel.app' : '';
+const ADMIN_DEST = (location.protocol === 'file:') ? 'Admin.html' : '/admin';
 
-async function sha256(str) {
-  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
-  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+if (localStorage.getItem('of_admin_token')) {
+  window.location.replace(ADMIN_DEST);
 }
-
-const API = 'https://ofoods26-ecommerce.vercel.app';
 
 async function adminLogin() {
   const email = document.getElementById('admin-email').value.trim();
@@ -136,10 +133,9 @@ async function adminLogin() {
     const d = await r.json();
 
     if (d.success) {
-      // Store token so Admin.html can use it for Bearer auth
-      localStorage.setItem('of_token', d.token);
+      localStorage.setItem('of_admin_token', d.token);
       sessionStorage.setItem('of_admin_auth', 'true');
-      window.location.href = 'Admin.html';
+      window.location.href = ADMIN_DEST;
     } else {
       resultEl.className = 'result err show';
       resultEl.innerHTML = d.error || 'Invalid email or password.';

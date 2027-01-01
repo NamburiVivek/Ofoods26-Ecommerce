@@ -125,6 +125,7 @@ body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text);over
 
 <div class="prod-grid" id="prod-grid"></div>
 
+<script src="price-sync.js"></script>
 <script>
 const ITEMS=[
   // VEG PICKLES
@@ -187,15 +188,16 @@ const OF={
   refreshBadge(){const el=document.getElementById('nav-badge');if(el){const n=this.cartCount();el.textContent=n;el.style.display=n>0?'flex':'none'}},
 };
 
-window.addEventListener('DOMContentLoaded',()=>{
+window.addEventListener('DOMContentLoaded',async ()=>{
   const user=OF.getUser();
   const li=document.getElementById('nav-user-li');
   if(user&&li){li.querySelector('.ni-top').textContent='Hello, '+user.name.split(' ')[0];li.querySelector('.ni-bot').textContent='Account & Orders';}
   OF.refreshBadge();
   const q=new URLSearchParams(location.search).get('q')||'';
   if(q){document.getElementById('search-main').value=q;}
+  await loadLivePrices();
+  applyLivePricesFlat(ITEMS, 'all');
   render(q);
- 
 });
 function setFilter(f,btn){
   activeFilter=f;
