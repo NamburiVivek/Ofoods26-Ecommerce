@@ -115,6 +115,7 @@ body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text);over
 
 <div class="prod-grid" id="prod-grid"></div>
 
+<script src="price-sync.js"></script>
 <script>
 const ITEMS=[
   {id:70, name:'Boondi Mixture (బూందీ మిక్చర్)',          price:109,  img:'images/bundhe.Webp',                 desc:'Crunchy chickpea flour boondi tossed with spiced mixture, peanuts and sev.', badge:'Popular',     type:''},
@@ -136,11 +137,13 @@ const OF={
   refreshBadge(){const el=document.getElementById('nav-badge');if(el){const n=this.cartCount();el.textContent=n;el.style.display=n>0?'flex':'none'}},
 };
 
-window.addEventListener('DOMContentLoaded',()=>{
+window.addEventListener('DOMContentLoaded',async ()=>{
   const user=OF.getUser();
   const li=document.getElementById('nav-user-li');
   if(user&&li){li.querySelector('.ni-top').textContent='Hello, '+user.name.split(' ')[0];li.querySelector('.ni-bot').textContent='Account & Orders';}
   OF.refreshBadge();
+  await loadLivePrices();
+  applyLivePricesFlat(ITEMS, 'snacks');
   render();
 });
 function render(qOverride){

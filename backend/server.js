@@ -10,13 +10,19 @@ const jwt        = require('jsonwebtoken');
 const nodemailer = require('nodemailer');
 const cors       = require('cors');
 const path       = require('path');
+const fs         = require('fs');
 const crypto     = require('crypto'); // ← built-in Node module, no install needed
 const Razorpay   = require('razorpay');  // ← npm install razorpay
 require('dotenv').config();
 
 const app = express();
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: '2mb' }));
+
+// ── Clean /admin route (no .html or /page-name sub-routes) ───
+app.get('/admin', (req, res) => {
+  res.sendFile(path.join(__dirname, '../frontend/Admin.html'));
+});
 
 // ── Razorpay Instance ─────────────────────────────────────────
 const razorpay = new Razorpay({
@@ -175,7 +181,7 @@ const db = mysql.createPool({
       console.log('✅  Seeded default promo codes');
     }
 
-    // ── Add status column to orders if missing ────
+    // ── Add status, courier_partner, admin_notes columns to orders if missing ────
     try {
       const [orderCols2] = await db.query('SHOW COLUMNS FROM orders');
       const orderColNames2 = orderCols2.map(c => c.Field);
@@ -183,7 +189,152 @@ const db = mysql.createPool({
         await db.query("ALTER TABLE orders ADD COLUMN status VARCHAR(30) DEFAULT 'preparing'");
         console.log('✅  Added status column to orders table');
       }
+      if (!orderColNames2.includes('courier_partner')) {
+        await db.query("ALTER TABLE orders ADD COLUMN courier_partner VARCHAR(60) DEFAULT 'DTDC'");
+        console.log('✅  Added courier_partner column to orders table');
+      }
+      if (!orderColNames2.includes('admin_notes')) {
+        await db.query('ALTER TABLE orders ADD COLUMN admin_notes TEXT DEFAULT NULL');
+        console.log('✅  Added admin_notes column to orders table');
+      }
     } catch (e) { /* orders table may not exist yet */ }
+
+    // ── Create products table ────
+    await db.query(`
+      CREATE TABLE IF NOT EXISTS products (
+        id INT PRIMARY KEY,
+        name VARCHAR(255) NOT NULL,
+        price DECIMAL(10,2) NOT NULL DEFAULT 0,
+        mrp DECIMAL(10,2) NOT NULL DEFAULT 0,
+        category VARCHAR(60) DEFAULT 'veg-pickles',
+        page_category VARCHAR(60) DEFAULT 'pickles',
+        cat_label VARCHAR(80) DEFAULT 'Veg Pickle',
+        img VARCHAR(255) DEFAULT '',
+        emoji VARCHAR(16) DEFAULT '🍽️',
+        description TEXT,
+        short_desc TEXT,
+        badge VARCHAR(50) DEFAULT 'Popular',
+        type VARCHAR(30) DEFAULT '',
+        shelf VARCHAR(50) DEFAULT '6 months',
+        rating DECIMAL(3,1) DEFAULT 4.5,
+        sold VARCHAR(30) DEFAULT '1K+',
+        sizes_json TEXT,
+        in_stock TINYINT(1) DEFAULT 1,
+        active TINYINT(1) DEFAULT 1,
+        updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+      )
+    `);
+    console.log('✅  products table ready');
+
+    // ── Seed products from products-seed.json if empty ────
+    const [existingProds] = await db.query('SELECT COUNT(*) as cnt FROM products');
+    if (existingProds[0].cnt === 0) {
+      try {
+        const seedPath = path.join(__dirname, '../products-seed.json');
+        if (fs.existsSync(seedPath)) {
+          const seedItems = JSON.parse(fs.readFileSync(seedPath, 'utf8'));
+          for (const p of seedItems) {
+            await db.query(
+              `INSERT IGNORE INTO products
+                (id, name, price, mrp, category, page_category, cat_label, img, emoji, description, short_desc, badge, type, shelf, rating, sold, sizes_json, in_stock, active)
+               VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+              [
+                p.id, p.name, p.price || 0, p.mrp || p.price || 0,
+                p.category || 'veg-pickles', p.pageCategory || 'pickles', p.catLabel || '',
+                p.img || '', p.emoji || '🍽️', p.desc || '', p.shortDesc || p.desc || '',
+                p.badge || 'Popular', p.type || '', p.shelf || '6 months',
+                p.rating || 4.3, p.sold || '1K+', JSON.stringify(p.sizes || []),
+                p.inStock !== false ? 1 : 0, p.active !== false ? 1 : 0
+              ]
+            );
+          }
+          console.log(`✅  Seeded ${seedItems.length} products into products table`);
+        }
+      } catch (seedErr) {
+        console.warn('Products seed skipped:', seedErr.message);
+      }
+    }
+
+    // ── Create store_settings table ────
+    await db.query(`
+      CREATE TABLE IF NOT EXISTS store_settings (
+        setting_key VARCHAR(80) PRIMARY KEY,
+        setting_value TEXT NOT NULL,
+        updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+      )
+    `);
+    const defaultSettings = {
+      stores: [
+        {
+          id: '1',
+          name: 'O Foods — Amaravathi',
+          shortName: 'Amaravathi',
+          address: 'Beside Of Police Station, Amaravathi - 522426',
+          hours: 'Mon–Sun: 10:00 AM – 9:00 PM',
+          phone: '+91 7981250665',
+          active: true
+        }
+      ],
+      delivery: {
+        southCharge: 49,
+        northCharge: 99,
+        pickupCharge: 0,
+        minOnlineOrder: 500,
+        deliveryDays: '4–5 business days',
+        pickupReadyText: 'Ready next day by 4:00 PM',
+        southStates: ['andhra pradesh', 'telangana', 'karnataka', 'tamil nadu', 'kerala', 'puducherry', 'goa'],
+        platformFeeTier1Max: 500,
+        platformFeeTier1Amt: 10,
+        platformFeeTier2Max: 1000,
+        platformFeeTier2Amt: 30,
+        platformFeeTier3Amt: 50
+      },
+      announcement: {
+        enabled: true,
+        bannerTag: 'FIRST ORDER OFFER',
+        bannerTitle: '20% OFF on your first order',
+        bannerSubtitle: 'Use code OFOOD26 or WELCOME50 at checkout'
+      }
+    };
+    for (const [k, v] of Object.entries(defaultSettings)) {
+      await db.query(
+        'INSERT IGNORE INTO store_settings (setting_key, setting_value) VALUES (?, ?)',
+        [k, JSON.stringify(v)]
+      );
+    }
+    console.log('✅  store_settings table ready');
+
+    // ── Create product_reviews table ────
+    await db.query(`
+      CREATE TABLE IF NOT EXISTS product_reviews (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        product_id INT NOT NULL,
+        user_id INT DEFAULT NULL,
+        author_name VARCHAR(120) NOT NULL,
+        rating INT NOT NULL DEFAULT 5,
+        text TEXT NOT NULL,
+        size_label VARCHAR(40) DEFAULT '250g',
+        verified TINYINT(1) DEFAULT 0,
+        approved TINYINT(1) DEFAULT 1,
+        helpful INT DEFAULT 0,
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+      )
+    `);
+    console.log('✅  product_reviews table ready');
+
+    // ── Create email_logs table ────
+    await db.query(`
+      CREATE TABLE IF NOT EXISTS email_logs (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        recipient VARCHAR(255) NOT NULL,
+        subject VARCHAR(255) NOT NULL,
+        type VARCHAR(50) DEFAULT 'admin',
+        status VARCHAR(30) DEFAULT 'sent',
+        error_msg TEXT DEFAULT NULL,
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+      )
+    `);
+    console.log('✅  email_logs table ready');
 
   } catch (e) {
     console.warn('Migration check skipped:', e.message);
@@ -397,6 +548,22 @@ function authMiddleware(req, res, next) {
     next();
   } catch {
     res.status(401).json({ success: false, error: 'Token invalid or expired.' });
+  }
+}
+
+function adminMiddleware(req, res, next) {
+  const auth = req.headers.authorization;
+  if (!auth || !auth.startsWith('Bearer '))
+    return res.status(401).json({ success: false, error: 'Admin authorization required.' });
+  try {
+    const decoded = jwt.verify(auth.split(' ')[1], process.env.JWT_SECRET);
+    if (!decoded || !decoded.isAdmin) {
+      return res.status(403).json({ success: false, error: 'Forbidden: Admin access required.' });
+    }
+    req.user = decoded;
+    next();
+  } catch {
+    res.status(401).json({ success: false, error: 'Admin session expired. Please sign in again.' });
   }
 }
 
@@ -881,11 +1048,18 @@ app.get('/api/user/has-orders', authMiddleware, async (req, res) => {
 app.get('/api/orders/:orderId/status', authMiddleware, async (req, res) => {
   try {
     const [rows] = await db.query(
-      'SELECT order_id, status, created_at FROM orders WHERE order_id = ? AND user_id = ?',
+      'SELECT order_id, status, tracking_id, courier_partner, created_at FROM orders WHERE order_id = ? AND user_id = ?',
       [req.params.orderId, req.user.id]
     );
     if (!rows.length) return res.json({ success: false, error: 'Order not found.' });
-    res.json({ success: true, orderId: rows[0].order_id, status: rows[0].status, createdAt: rows[0].created_at });
+    res.json({
+      success: true,
+      orderId: rows[0].order_id,
+      status: rows[0].status,
+      trackingId: rows[0].tracking_id || null,
+      courierPartner: rows[0].courier_partner || null,
+      createdAt: rows[0].created_at
+    });
   } catch (e) {
     res.json({ success: false, error: 'Server error.' });
   }
@@ -894,14 +1068,18 @@ app.get('/api/orders/:orderId/status', authMiddleware, async (req, res) => {
 app.post('/api/orders/:orderId/status', authMiddleware, async (req, res) => {
   try {
     const { status } = req.body;
-    const validStatuses = ['preparing', 'dispatched', 'delivered', 'ready', 'picked_up', 'cancelled'];
+    const validStatuses = ['preparing', 'dispatched', 'delivered', 'ready', 'picked_up', 'completed', 'cancelled'];
     if (!validStatuses.includes(status)) return res.json({ success: false, error: 'Invalid status.' });
 
+    if (!req.user.isAdmin) {
+      if (status !== 'cancelled') {
+        return res.status(403).json({ success: false, error: 'Only admin can set this status.' });
+      }
+      const [own] = await db.query('SELECT order_id FROM orders WHERE order_id = ? AND user_id = ?', [req.params.orderId, req.user.id]);
+      if (!own.length) return res.status(403).json({ success: false, error: 'Order not found.' });
+    }
+
     await db.query('UPDATE orders SET status = ? WHERE order_id = ?', [status, req.params.orderId]);
-
-    // Send SMS notification on status change
-   
-
     res.json({ success: true, message: 'Order status updated.' });
   } catch (e) {
     res.json({ success: false, error: 'Server error.' });
@@ -1270,38 +1448,387 @@ app.post('/api/admin/login', async (req, res) => {
   }
 });
 // ════════════════════════════════════════════════════════════════
-//  ADMIN — Ship Order
+//  PUBLIC STOREFRONT SYNC — Products, Settings, Reviews
 // ════════════════════════════════════════════════════════════════
-app.post('/api/admin/orders/ship', authMiddleware, async (req, res) => {
+
+// Helper: parse DB product row
+function formatProductRow(r) {
+  let sizes = [];
+  try { sizes = JSON.parse(r.sizes_json || '[]'); } catch (e) { sizes = []; }
+  return {
+    id: r.id,
+    name: r.name,
+    price: Number(r.price),
+    mrp: Number(r.mrp || r.price),
+    category: r.category,
+    pageCategory: r.page_category,
+    catLabel: r.cat_label,
+    img: r.img,
+    emoji: r.emoji || '🍽️',
+    desc: r.description || '',
+    shortDesc: r.short_desc || r.description || '',
+    badge: r.badge || 'Popular',
+    type: r.type || '',
+    shelf: r.shelf || '6 months',
+    rating: Number(r.rating || 4.3),
+    sold: r.sold || '1K+',
+    sizes: sizes.map(s => ({ label: s.label, price: Number(s.price), mrp: Number(s.mrp || s.price) })),
+    inStock: Boolean(r.in_stock),
+    active: Boolean(r.active),
+    updatedAt: r.updated_at
+  };
+}
+
+// Public: Get active products (keyed map for price-sync.js + array list)
+app.get('/api/products', async (req, res) => {
   try {
-    const { orderId, trackingId } = req.body;
+    const [rows] = await db.query('SELECT * FROM products WHERE active = 1 ORDER BY id ASC');
+    const list = rows.map(formatProductRow);
+    const products = {};
+    list.forEach(p => { products[p.id] = p; });
+    res.json({ success: true, products, list });
+  } catch (e) {
+    console.warn('Products DB fetch fallback:', e.message);
+    try {
+      const seedPath = path.join(__dirname, '../products-seed.json');
+      const list = JSON.parse(fs.readFileSync(seedPath, 'utf8'));
+      const products = {};
+      list.forEach(p => { products[p.id] = p; });
+      res.json({ success: true, products, list });
+    } catch {
+      res.json({ success: false, error: 'Could not load products.' });
+    }
+  }
+});
+
+// Public: Get store & delivery settings
+app.get('/api/settings', async (req, res) => {
+  try {
+    const [rows] = await db.query('SELECT setting_key, setting_value FROM store_settings');
+    const settings = {};
+    rows.forEach(r => {
+      try { settings[r.setting_key] = JSON.parse(r.setting_value); } catch { settings[r.setting_key] = r.setting_value; }
+    });
+    res.json({ success: true, settings });
+  } catch (e) {
+    res.json({ success: false, error: 'Could not load settings.' });
+  }
+});
+
+// Public: Get approved reviews for a product
+app.get('/api/reviews/:productId', async (req, res) => {
+  try {
+    const [rows] = await db.query(
+      'SELECT id, product_id, author_name, rating, text, size_label, verified, helpful, created_at FROM product_reviews WHERE product_id = ? AND approved = 1 ORDER BY created_at DESC',
+      [parseInt(req.params.productId)]
+    );
+    res.json({ success: true, reviews: rows });
+  } catch (e) {
+    res.json({ success: true, reviews: [] });
+  }
+});
+
+// Public: Submit a review
+app.post('/api/reviews', async (req, res) => {
+  try {
+    const { productId, authorName, rating, text, sizeLabel } = req.body;
+    if (!productId || !text || !String(text).trim()) {
+      return res.json({ success: false, error: 'Review text is required.' });
+    }
+    let userId = null;
+    let verified = 0;
+    const auth = req.headers.authorization;
+    if (auth && auth.startsWith('Bearer ')) {
+      try {
+        const decoded = jwt.verify(auth.split(' ')[1], process.env.JWT_SECRET);
+        if (decoded && decoded.id) {
+          userId = decoded.id;
+          const [ord] = await db.query('SELECT id FROM orders WHERE user_id = ? LIMIT 1', [userId]);
+          if (ord.length) verified = 1;
+        }
+      } catch {}
+    }
+    const cleanRating = Math.min(5, Math.max(1, parseInt(rating) || 5));
+    const [result] = await db.query(
+      'INSERT INTO product_reviews (product_id, user_id, author_name, rating, text, size_label, verified, approved) VALUES (?,?,?,?,?,?,?,1)',
+      [parseInt(productId), userId, (authorName || 'Customer').trim().slice(0, 120), cleanRating, String(text).trim(), sizeLabel || '250g', verified]
+    );
+    res.json({ success: true, id: result.insertId });
+  } catch (e) {
+    console.error('Review submit error:', e);
+    res.json({ success: false, error: 'Could not post review.' });
+  }
+});
+
+// ════════════════════════════════════════════════════════════════
+//  ADMIN — Verify Session & Health
+// ════════════════════════════════════════════════════════════════
+app.get('/api/admin/verify', adminMiddleware, (req, res) => {
+  res.json({ success: true, admin: { email: req.user.email } });
+});
+
+app.get('/api/admin/health', adminMiddleware, async (req, res) => {
+  try {
+    await db.query('SELECT 1');
+    res.json({
+      success: true,
+      db: true,
+      emailConfigured: Boolean(process.env.GMAIL_USER && process.env.GMAIL_APP_PASSWORD),
+      razorpayConfigured: Boolean(process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET),
+      adminEmail: req.user.email
+    });
+  } catch (e) {
+    res.json({ success: false, db: false, error: e.message });
+  }
+});
+
+// ════════════════════════════════════════════════════════════════
+//  ADMIN — Dashboard Analytics
+// ════════════════════════════════════════════════════════════════
+app.get('/api/admin/dashboard', adminMiddleware, async (req, res) => {
+  try {
+    const [orders] = await db.query('SELECT order_id, user_id, items_json, total, payment, delivery_method, slot, status, tracking_id, created_at FROM orders ORDER BY created_at DESC');
+    const [userCountRows] = await db.query('SELECT COUNT(*) as cnt FROM users');
+    const [prodRows] = await db.query('SELECT id, name, in_stock, active FROM products');
+    const [promoRows] = await db.query('SELECT id, code, active, used_count FROM promo_codes');
+    const [revRows] = await db.query('SELECT COUNT(*) as cnt FROM product_reviews');
+
+    const now = new Date();
+    const todayStr = now.toISOString().slice(0, 10);
+    const monthStr = now.toISOString().slice(0, 7);
+
+    let totalRevenue = 0;
+    let todayRevenue = 0;
+    let monthRevenue = 0;
+    let todayOrders = 0;
+
+    const statusCounts = { preparing: 0, ready: 0, dispatched: 0, picked_up: 0, delivered: 0, completed: 0, cancelled: 0 };
+    const paymentCounts = { razorpay: 0, cod: 0, other: 0 };
+    const deliveryCounts = { home: 0, pickup: 0 };
+    const dailyMap = {};
+    const productSales = {};
+
+    for (let i = 13; i >= 0; i--) {
+      const d = new Date(now);
+      d.setDate(d.getDate() - i);
+      dailyMap[d.toISOString().slice(0, 10)] = { date: d.toISOString().slice(0, 10), revenue: 0, orders: 0 };
+    }
+
+    for (const o of orders) {
+      const amt = parseFloat(o.total) || 0;
+      const st = (o.status || 'preparing').toLowerCase();
+      if (statusCounts[st] !== undefined) statusCounts[st]++;
+      else statusCounts[st] = 1;
+
+      if (st !== 'cancelled') {
+        totalRevenue += amt;
+      }
+
+      const dStr = o.created_at ? new Date(o.created_at).toISOString().slice(0, 10) : '';
+      if (dStr === todayStr) {
+        todayOrders++;
+        if (st !== 'cancelled') todayRevenue += amt;
+      }
+      if (dStr.startsWith(monthStr) && st !== 'cancelled') {
+        monthRevenue += amt;
+      }
+      if (dailyMap[dStr]) {
+        dailyMap[dStr].orders++;
+        if (st !== 'cancelled') dailyMap[dStr].revenue += amt;
+      }
+
+      const pay = (o.payment || '').toLowerCase();
+      if (pay === 'razorpay') paymentCounts.razorpay++;
+      else if (pay === 'cod') paymentCounts.cod++;
+      else paymentCounts.other++;
+
+      const isPickup = o.delivery_method === 'pickup' || String(o.slot || '').toLowerCase().includes('pickup');
+      if (isPickup) deliveryCounts.pickup++;
+      else deliveryCounts.home++;
+
+      if (st !== 'cancelled') {
+        try {
+          const items = JSON.parse(o.items_json || '[]');
+          for (const it of items) {
+            const key = it.name || ('Item #' + it.id);
+            if (!productSales[key]) productSales[key] = { name: key, qty: 0, revenue: 0 };
+            productSales[key].qty += Number(it.qty || 1);
+            productSales[key].revenue += (Number(it.price || 0) * Number(it.qty || 1));
+          }
+        } catch {}
+      }
+    }
+
+    const topProducts = Object.values(productSales).sort((a, b) => b.qty - a.qty).slice(0, 6);
+    const [recentOrderRows] = await db.query(
+      `SELECT o.order_id, o.total, o.status, o.payment, o.delivery_method, o.slot, o.tracking_id, o.created_at,
+              u.name as customer_name, u.email as customer_email
+       FROM orders o LEFT JOIN users u ON o.user_id = u.id
+       ORDER BY o.created_at DESC LIMIT 8`
+    );
+
+    res.json({
+      success: true,
+      kpis: {
+        totalRevenue: Math.round(totalRevenue),
+        todayRevenue: Math.round(todayRevenue),
+        monthRevenue: Math.round(monthRevenue),
+        totalOrders: orders.length,
+        todayOrders,
+        pendingOrders: (statusCounts.preparing || 0),
+        totalCustomers: userCountRows[0].cnt,
+        totalProducts: prodRows.length,
+        activeProducts: prodRows.filter(p => p.active).length,
+        outOfStockProducts: prodRows.filter(p => !p.in_stock).length,
+        activePromos: promoRows.filter(p => p.active).length,
+        totalPromos: promoRows.length,
+        totalReviews: revRows[0].cnt,
+      },
+      statusCounts,
+      paymentCounts,
+      deliveryCounts,
+      dailySeries: Object.values(dailyMap),
+      topProducts,
+      recentOrders: recentOrderRows
+    });
+  } catch (e) {
+    console.error('Admin dashboard error:', e);
+    res.json({ success: false, error: 'Failed to load dashboard metrics.' });
+  }
+});
+
+// ════════════════════════════════════════════════════════════════
+//  ADMIN — Orders Management (List, Detail, Ship, Status, Resend, Delete)
+// ════════════════════════════════════════════════════════════════
+app.get('/api/admin/orders', adminMiddleware, async (req, res) => {
+  try {
+    const { search = '', status = 'all', delivery = 'all', payment = 'all' } = req.query;
+    let sql = `
+      SELECT o.*, u.name as customer_name, u.email as customer_email, u.phone as customer_phone
+      FROM orders o
+      LEFT JOIN users u ON o.user_id = u.id
+      WHERE 1=1
+    `;
+    const params = [];
+
+    if (status && status !== 'all') {
+      sql += ' AND o.status = ?';
+      params.push(status);
+    }
+    if (payment && payment !== 'all') {
+      sql += ' AND LOWER(o.payment) = ?';
+      params.push(payment.toLowerCase());
+    }
+    if (delivery === 'pickup') {
+      sql += " AND (o.delivery_method = 'pickup' OR LOWER(o.slot) LIKE '%pickup%')";
+    } else if (delivery === 'home') {
+      sql += " AND (o.delivery_method IS NULL OR o.delivery_method != 'pickup') AND (o.slot IS NULL OR LOWER(o.slot) NOT LIKE '%pickup%')";
+    }
+    if (search && search.trim()) {
+      const like = '%' + search.trim() + '%';
+      sql += ' AND (o.order_id LIKE ? OR o.tracking_id LIKE ? OR u.name LIKE ? OR u.email LIKE ? OR u.phone LIKE ?)';
+      params.push(like, like, like, like, like);
+    }
+
+    sql += ' ORDER BY o.created_at DESC LIMIT 300';
+    const [rows] = await db.query(sql, params);
+    res.json({ success: true, orders: rows });
+  } catch (e) {
+    console.error('Admin list orders error:', e);
+    res.json({ success: false, error: 'Failed to fetch orders.' });
+  }
+});
+
+app.get('/api/admin/orders/:orderId', adminMiddleware, async (req, res) => {
+  try {
+    const [rows] = await db.query(
+      `SELECT o.*, u.name as customer_name, u.email as customer_email, u.phone as customer_phone
+       FROM orders o LEFT JOIN users u ON o.user_id = u.id
+       WHERE o.order_id = ?`,
+      [req.params.orderId]
+    );
+    if (!rows.length) return res.json({ success: false, error: 'Order not found.' });
+    res.json({ success: true, order: rows[0] });
+  } catch (e) {
+    res.json({ success: false, error: 'Failed to fetch order details.' });
+  }
+});
+
+// Helper: Resolve customer shipping address
+async function resolveCustomerOrderDetails(order) {
+  const [userRows] = await db.query('SELECT id, name, email, phone, address FROM users WHERE id = ?', [order.user_id]);
+  if (!userRows.length) return null;
+  const user = userRows[0];
+  let shippingAddress = order.delivery_address || '';
+  if (!shippingAddress) {
+    try {
+      const [addrRows] = await db.query(
+        'SELECT house, street, city, state, pincode, landmark FROM user_addresses WHERE user_id = ? ORDER BY is_default DESC, created_at DESC LIMIT 1',
+        [user.id]
+      );
+      if (addrRows.length) {
+        const a = addrRows[0];
+        shippingAddress = [a.house, a.street, a.landmark, a.city, a.state, a.pincode].filter(Boolean).join(', ');
+      }
+    } catch {}
+  }
+  if (!shippingAddress && user.address) {
+    try {
+      const parsed = JSON.parse(user.address);
+      shippingAddress = [parsed.house, parsed.street, parsed.landmark, parsed.city, parsed.state, parsed.pincode].filter(Boolean).join(', ');
+    } catch {
+      shippingAddress = user.address;
+    }
+  }
+  return {
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    phone: user.phone || '',
+    address: shippingAddress || 'N/A'
+  };
+}
+
+// Helper: Send email & log it
+async function sendAndLogEmail({ to, subject, html, type = 'admin' }) {
+  try {
+    await mailer.sendMail({
+      from: `"O Foods" <${process.env.GMAIL_USER}>`,
+      to,
+      subject,
+      html
+    });
+    await db.query('INSERT INTO email_logs (recipient, subject, type, status) VALUES (?,?,?,?)', [to, subject, type, 'sent']).catch(() => {});
+    return { sent: true, error: null };
+  } catch (err) {
+    await db.query('INSERT INTO email_logs (recipient, subject, type, status, error_msg) VALUES (?,?,?,?,?)', [to, subject, type, 'failed', err.message]).catch(() => {});
+    return { sent: false, error: err.message };
+  }
+}
+
+app.post('/api/admin/orders/ship', adminMiddleware, async (req, res) => {
+  try {
+    const { orderId, trackingId, courierPartner = 'DTDC', sendEmail = true } = req.body;
 
     if (!orderId || !trackingId) {
       return res.json({ success: false, error: 'Order ID and Tracking ID are required.' });
     }
 
-    const [orderRows] = await db.query(
-      'SELECT order_id, user_id, status, tracking_id FROM orders WHERE order_id = ?',
-      [orderId.trim()]
-    );
-
+    const [orderRows] = await db.query('SELECT * FROM orders WHERE order_id = ?', [orderId.trim()]);
     if (!orderRows.length) {
       return res.json({ success: false, error: 'No Order ID Found.' });
     }
 
     const order = orderRows[0];
+    const partner = (courierPartner || 'DTDC').trim();
 
     await db.query(
-      'UPDATE orders SET tracking_id = ?, status = ? WHERE order_id = ?',
-      [trackingId.trim(), 'dispatched', order.order_id]
+      'UPDATE orders SET tracking_id = ?, courier_partner = ?, status = ? WHERE order_id = ?',
+      [trackingId.trim(), partner, 'dispatched', order.order_id]
     );
 
-    const [userRows] = await db.query(
-      'SELECT id, name, email, phone, address FROM users WHERE id = ?',
-      [order.user_id]
-    );
-
-    if (!userRows.length) {
+    const customer = await resolveCustomerOrderDetails(order);
+    if (!customer) {
       return res.json({
         success: true,
         order: { orderId: order.order_id },
@@ -1311,58 +1838,14 @@ app.post('/api/admin/orders/ship', authMiddleware, async (req, res) => {
       });
     }
 
-    const user = userRows[0];
-
-    let shippingAddress = '';
-    try {
-      const [orderAddrRows] = await db.query(
-        'SELECT delivery_address FROM orders WHERE order_id = ?',
-        [order.order_id]
-      );
-      if (orderAddrRows.length && orderAddrRows[0].delivery_address) {
-        shippingAddress = orderAddrRows[0].delivery_address;
-      }
-    } catch (e) { /* ignore */ }
-
-    if (!shippingAddress) {
-      try {
-        const [addrRows] = await db.query(
-          'SELECT house, street, city, state, pincode, landmark FROM user_addresses WHERE user_id = ? ORDER BY is_default DESC, created_at DESC LIMIT 1',
-          [user.id]
-        );
-        if (addrRows.length) {
-          const a = addrRows[0];
-          shippingAddress = [a.house, a.street, a.landmark, a.city, a.state, a.pincode]
-            .filter(Boolean).join(', ');
-        }
-      } catch (e) { /* ignore */ }
-    }
-
-    if (!shippingAddress && user.address) {
-      try {
-        const parsed = JSON.parse(user.address);
-        shippingAddress = [parsed.house, parsed.street, parsed.landmark, parsed.city, parsed.state, parsed.pincode]
-          .filter(Boolean).join(', ');
-      } catch (e) {
-        shippingAddress = user.address;
-      }
-    }
-
-    const customer = {
-      name: user.name,
-      email: user.email,
-      phone: user.phone || '',
-      address: shippingAddress || 'N/A'
-    };
-
     let emailSent = false;
     let emailError = null;
 
-    try {
-      await mailer.sendMail({
-        from: `"O Foods" <${process.env.GMAIL_USER}>`,
+    if (sendEmail && customer.email) {
+      const mailRes = await sendAndLogEmail({
         to: customer.email,
-        subject: 'Your Order Has Been Shipped',
+        subject: `Your Order #${order.order_id} Has Been Shipped | O Foods`,
+        type: 'shipment',
         html: `
           <div style="font-family:Arial,sans-serif;max-width:520px;margin:0 auto;background:#0D0D0D;color:#F5F0E8;padding:32px;border-radius:12px;">
             <h2 style="color:#d40d0d;margin-bottom:4px;">O Foods</h2>
@@ -1370,16 +1853,12 @@ app.post('/api/admin/orders/ship', authMiddleware, async (req, res) => {
             <p style="font-size:16px;font-weight:700;">Dear ${customer.name},</p>
             <p style="font-size:14px;color:#ddd;line-height:1.7;margin:12px 0;">Greetings!</p>
             <p style="font-size:14px;color:#ddd;line-height:1.7;margin-bottom:20px;">
-              We are happy to inform you that your shipment process has started and your package
-              has been successfully dispatched.
-            </p>
-            <p style="font-size:14px;color:#ddd;line-height:1.7;margin-bottom:8px;">
-              You can find your tracking and delivery details below:
+              We are happy to inform you that your order <strong>#${order.order_id}</strong> has been successfully dispatched.
             </p>
             <div style="background:#1C1C1C;border-radius:8px;padding:16px;margin:16px 0;">
               <p style="font-size:13px;color:#7A7068;margin-bottom:6px;">📦 SHIPMENT INFORMATION</p>
               <p style="font-size:14px;margin-bottom:4px;">Tracking ID: <strong style="color:#d40d0d;">${trackingId.trim()}</strong></p>
-              <p style="font-size:14px;">Courier Partner: <strong>DTDC</strong></p>
+              <p style="font-size:14px;">Courier Partner: <strong>${partner}</strong></p>
             </div>
             <div style="background:#1C1C1C;border-radius:8px;padding:16px;margin:16px 0;">
               <p style="font-size:13px;color:#7A7068;margin-bottom:6px;">👤 CUSTOMER DETAILS</p>
@@ -1389,36 +1868,580 @@ app.post('/api/admin/orders/ship', authMiddleware, async (req, res) => {
               <p style="font-size:14px;">Shipping Address: <strong>${customer.address}</strong></p>
             </div>
             <p style="font-size:13px;color:#aaa;line-height:1.7;margin:16px 0;">
-              You can use the Tracking ID provided above to monitor the journey of your package
-              on the DTDC online tracking portal.
+              You can use the Tracking ID provided above to monitor your package on the ${partner} tracking portal.
             </p>
-            <p style="font-size:13px;color:#aaa;line-height:1.7;margin-bottom:24px;">
-              If you need any assistance or have any questions, feel free to contact us.
-            </p>
-            <p style="font-size:14px;">Best Regards,<br>Ofoods Team</p>
+            <p style="font-size:14px;">Best Regards,<br>O Foods Team</p>
             <hr style="border:1px solid #333;margin:24px 0;">
             <p style="font-size:11px;color:#555;">© ${new Date().getFullYear()} O Foods. All rights reserved.</p>
           </div>
-        `,
+        `
       });
-      emailSent = true;
-      console.log(`✅ Shipment email sent to ${customer.email} for order ${order.order_id}`);
-    } catch (mailErr) {
-      emailError = mailErr.message;
-      console.error(`❌ Shipment email failed for order ${order.order_id}:`, mailErr.message);
+      emailSent = mailRes.sent;
+      emailError = mailRes.error;
     }
 
     res.json({
       success: true,
-      order: { orderId: order.order_id },
+      order: { orderId: order.order_id, status: 'dispatched', trackingId: trackingId.trim(), courierPartner: partner },
       customer,
       emailSent,
       emailError
     });
-
   } catch (e) {
     console.error('Admin ship order error:', e);
     res.json({ success: false, error: 'Server error. Please try again.' });
+  }
+});
+
+app.put('/api/admin/orders/:orderId/status', adminMiddleware, async (req, res) => {
+  try {
+    const { status, trackingId, courierPartner, adminNotes, notifyCustomer } = req.body;
+    const validStatuses = ['preparing', 'ready', 'dispatched', 'picked_up', 'delivered', 'completed', 'cancelled'];
+    if (status && !validStatuses.includes(status)) {
+      return res.json({ success: false, error: 'Invalid status.' });
+    }
+
+    const [orderRows] = await db.query('SELECT * FROM orders WHERE order_id = ?', [req.params.orderId]);
+    if (!orderRows.length) return res.json({ success: false, error: 'Order not found.' });
+    const order = orderRows[0];
+
+    const newStatus = status || order.status;
+    const newTracking = trackingId !== undefined ? (trackingId ? trackingId.trim() : null) : order.tracking_id;
+    const newCourier = courierPartner !== undefined ? (courierPartner ? courierPartner.trim() : 'DTDC') : order.courier_partner;
+    const newNotes = adminNotes !== undefined ? adminNotes : order.admin_notes;
+
+    await db.query(
+      'UPDATE orders SET status = ?, tracking_id = ?, courier_partner = ?, admin_notes = ? WHERE order_id = ?',
+      [newStatus, newTracking, newCourier, newNotes, order.order_id]
+    );
+
+    let emailSent = false;
+    let emailError = null;
+    if (notifyCustomer) {
+      const customer = await resolveCustomerOrderDetails(order);
+      if (customer && customer.email) {
+        const statusLabels = {
+          preparing: 'Being Freshly Prepared',
+          ready: 'Ready for Pickup',
+          dispatched: 'Dispatched & Shipped',
+          picked_up: 'Picked Up',
+          delivered: 'Delivered',
+          completed: 'Completed',
+          cancelled: 'Cancelled'
+        };
+        const mailRes = await sendAndLogEmail({
+          to: customer.email,
+          subject: `Order #${order.order_id} Update: ${statusLabels[newStatus] || newStatus} | O Foods`,
+          type: 'order_status',
+          html: `
+            <div style="font-family:Arial,sans-serif;max-width:520px;margin:0 auto;background:#0D0D0D;color:#F5F0E8;padding:32px;border-radius:12px;">
+              <h2 style="color:#d40d0d;margin-bottom:4px;">O Foods</h2>
+              <p style="color:#7A7068;font-size:13px;margin-bottom:24px;">Order Status Update</p>
+              <p style="font-size:16px;font-weight:700;">Hi ${customer.name},</p>
+              <p style="font-size:14px;color:#ddd;line-height:1.7;margin:12px 0;">
+                Your order <strong>#${order.order_id}</strong> status is now:
+                <strong style="color:#d40d0d;">${statusLabels[newStatus] || newStatus}</strong>.
+              </p>
+              ${newTracking ? `<div style="background:#1C1C1C;border-radius:8px;padding:14px;margin:14px 0;"><p style="font-size:13px;">Tracking ID: <strong>${newTracking}</strong> (${newCourier || 'DTDC'})</p></div>` : ''}
+              <p style="font-size:13px;color:#aaa;margin-top:16px;">Total Amount: ₹${order.total}</p>
+              <hr style="border:1px solid #333;margin:24px 0;">
+              <p style="font-size:11px;color:#555;">© ${new Date().getFullYear()} O Foods. All rights reserved.</p>
+            </div>
+          `
+        });
+        emailSent = mailRes.sent;
+        emailError = mailRes.error;
+      }
+    }
+
+    res.json({ success: true, message: 'Order updated.', emailSent, emailError });
+  } catch (e) {
+    console.error('Admin update order status error:', e);
+    res.json({ success: false, error: 'Failed to update order.' });
+  }
+});
+
+app.post('/api/admin/orders/:orderId/resend-email', adminMiddleware, async (req, res) => {
+  try {
+    const [rows] = await db.query('SELECT * FROM orders WHERE order_id = ?', [req.params.orderId]);
+    if (!rows.length) return res.json({ success: false, error: 'Order not found.' });
+    const order = rows[0];
+    const customer = await resolveCustomerOrderDetails(order);
+    if (!customer || !customer.email) return res.json({ success: false, error: 'Customer email not found.' });
+
+    const items = JSON.parse(order.items_json || '[]');
+    const itemsHtml = items.map(item =>
+      `<tr><td style="padding:6px 0;color:#F5F0E8;font-size:13px;">${item.name}</td><td style="padding:6px 0;color:#F5F0E8;font-size:13px;text-align:center;">×${item.qty}</td><td style="padding:6px 0;color:#d40d0d;font-size:13px;text-align:right;">₹${(item.price || 0) * (item.qty || 1)}</td></tr>`
+    ).join('');
+
+    const mailRes = await sendAndLogEmail({
+      to: customer.email,
+      subject: `Order Details — #${order.order_id} | O Foods`,
+      type: 'order_resend',
+      html: `
+        <div style="font-family:Arial,sans-serif;max-width:520px;margin:0 auto;background:#0D0D0D;color:#F5F0E8;padding:32px;border-radius:12px;">
+          <h2 style="color:#d40d0d;margin-bottom:4px;">O Foods</h2>
+          <p style="font-size:16px;font-weight:700;margin-top:16px;">Hi ${customer.name}, here are your order details:</p>
+          <div style="background:#1C1C1C;border-radius:8px;padding:16px;margin:16px 0;">
+            <p style="font-size:12px;color:#7A7068;">ORDER ID</p>
+            <p style="font-size:20px;font-weight:700;">${order.order_id}</p>
+            <p style="font-size:13px;color:#aaa;margin-top:6px;">Status: <strong style="color:#d40d0d;">${(order.status || 'preparing').toUpperCase()}</strong></p>
+            ${order.tracking_id ? `<p style="font-size:13px;color:#aaa;">Tracking: <strong>${order.tracking_id}</strong> (${order.courier_partner || 'DTDC'})</p>` : ''}
+          </div>
+          <table style="width:100%;border-collapse:collapse;margin:16px 0;">${itemsHtml}</table>
+          <hr style="border:1px solid #333;margin:16px 0;">
+          <p style="font-size:14px;">Total: <strong style="color:#d40d0d;">₹${order.total}</strong></p>
+          <p style="font-size:13px;color:#aaa;">Address: ${customer.address}</p>
+        </div>
+      `
+    });
+    res.json({ success: mailRes.sent, error: mailRes.error });
+  } catch (e) {
+    res.json({ success: false, error: 'Failed to resend email.' });
+  }
+});
+
+app.delete('/api/admin/orders/:orderId', adminMiddleware, async (req, res) => {
+  try {
+    const [result] = await db.query('DELETE FROM orders WHERE order_id = ?', [req.params.orderId]);
+    if (!result.affectedRows) return res.json({ success: false, error: 'Order not found.' });
+    res.json({ success: true, message: 'Order deleted.' });
+  } catch (e) {
+    res.json({ success: false, error: 'Failed to delete order.' });
+  }
+});
+
+// ════════════════════════════════════════════════════════════════
+//  ADMIN — Products & Live Pricing Management
+// ════════════════════════════════════════════════════════════════
+app.get('/api/admin/products', adminMiddleware, async (req, res) => {
+  try {
+    const [rows] = await db.query('SELECT * FROM products ORDER BY id ASC');
+    res.json({ success: true, products: rows.map(formatProductRow) });
+  } catch (e) {
+    res.json({ success: false, error: 'Failed to fetch products.' });
+  }
+});
+
+app.get('/api/admin/images', adminMiddleware, (req, res) => {
+  try {
+    const imgDir = path.join(__dirname, '../frontend/images');
+    const files = fs.readdirSync(imgDir).filter(f => /\.(webp|png|jpe?g|svg)$/i.test(f)).sort();
+    res.json({ success: true, images: files.map(f => 'images/' + f) });
+  } catch (e) {
+    res.json({ success: true, images: [] });
+  }
+});
+
+app.post('/api/admin/products', adminMiddleware, async (req, res) => {
+  try {
+    const { name, category, pageCategory, catLabel, img, emoji, desc, shortDesc, badge, type, shelf, sizes, inStock = true, active = true } = req.body;
+    if (!name || !String(name).trim()) return res.json({ success: false, error: 'Product name is required.' });
+    const parsedSizes = Array.isArray(sizes) && sizes.length ? sizes : [{ label: '250g', price: Number(req.body.price || 149), mrp: Number(req.body.mrp || 179) }];
+    const basePrice = Number(parsedSizes[0].price || req.body.price || 0);
+    const baseMrp = Number(parsedSizes[0].mrp || req.body.mrp || basePrice);
+
+    const [maxRows] = await db.query('SELECT COALESCE(MAX(id), 80) as maxId FROM products');
+    const newId = req.body.id ? parseInt(req.body.id) : (maxRows[0].maxId + 1);
+
+    const pCat = pageCategory || (category === 'veg-pickles' || category === 'nonveg-pickles' ? 'pickles' : category === 'chips' ? 'papad' : category || 'pickles');
+
+    await db.query(
+      `INSERT INTO products (id, name, price, mrp, category, page_category, cat_label, img, emoji, description, short_desc, badge, type, shelf, sizes_json, in_stock, active)
+       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+      [
+        newId, name.trim(), basePrice, baseMrp,
+        category || 'veg-pickles', pCat, catLabel || 'Product',
+        img || '', emoji || '🍽️', desc || '', shortDesc || desc || '',
+        badge || 'New', type || '', shelf || '6 months',
+        JSON.stringify(parsedSizes), inStock ? 1 : 0, active ? 1 : 0
+      ]
+    );
+
+    const [created] = await db.query('SELECT * FROM products WHERE id = ?', [newId]);
+    res.json({ success: true, product: formatProductRow(created[0]) });
+  } catch (e) {
+    console.error('Admin create product error:', e);
+    res.json({ success: false, error: e.message || 'Could not create product.' });
+  }
+});
+
+app.put('/api/admin/products/:id', adminMiddleware, async (req, res) => {
+  try {
+    const id = parseInt(req.params.id);
+    const [existing] = await db.query('SELECT * FROM products WHERE id = ?', [id]);
+    if (!existing.length) return res.json({ success: false, error: 'Product not found.' });
+    const cur = existing[0];
+
+    const sizes = Array.isArray(req.body.sizes) && req.body.sizes.length ? req.body.sizes : JSON.parse(cur.sizes_json || '[]');
+    const price = req.body.price !== undefined ? Number(req.body.price) : (sizes[0] ? Number(sizes[0].price) : Number(cur.price));
+    const mrp = req.body.mrp !== undefined ? Number(req.body.mrp) : (sizes[0] ? Number(sizes[0].mrp || sizes[0].price) : Number(cur.mrp));
+    const category = req.body.category !== undefined ? req.body.category : cur.category;
+    const pageCategory = req.body.pageCategory !== undefined ? req.body.pageCategory : (category === 'veg-pickles' || category === 'nonveg-pickles' ? 'pickles' : category === 'chips' ? 'papad' : category);
+
+    await db.query(
+      `UPDATE products SET name=?, price=?, mrp=?, category=?, page_category=?, cat_label=?, img=?, emoji=?, description=?, short_desc=?, badge=?, type=?, shelf=?, sizes_json=?, in_stock=?, active=? WHERE id=?`,
+      [
+        req.body.name !== undefined ? req.body.name.trim() : cur.name,
+        price, mrp, category, pageCategory,
+        req.body.catLabel !== undefined ? req.body.catLabel : cur.cat_label,
+        req.body.img !== undefined ? req.body.img : cur.img,
+        req.body.emoji !== undefined ? req.body.emoji : cur.emoji,
+        req.body.desc !== undefined ? req.body.desc : cur.description,
+        req.body.shortDesc !== undefined ? req.body.shortDesc : (req.body.desc !== undefined ? req.body.desc : cur.short_desc),
+        req.body.badge !== undefined ? req.body.badge : cur.badge,
+        req.body.type !== undefined ? req.body.type : cur.type,
+        req.body.shelf !== undefined ? req.body.shelf : cur.shelf,
+        JSON.stringify(sizes),
+        req.body.inStock !== undefined ? (req.body.inStock ? 1 : 0) : cur.in_stock,
+        req.body.active !== undefined ? (req.body.active ? 1 : 0) : cur.active,
+        id
+      ]
+    );
+    const [updated] = await db.query('SELECT * FROM products WHERE id = ?', [id]);
+    res.json({ success: true, product: formatProductRow(updated[0]) });
+  } catch (e) {
+    console.error('Admin update product error:', e);
+    res.json({ success: false, error: 'Failed to update product.' });
+  }
+});
+
+app.patch('/api/admin/products/:id/stock', adminMiddleware, async (req, res) => {
+  try {
+    const id = parseInt(req.params.id);
+    const { inStock, active } = req.body;
+    const updates = [];
+    const params = [];
+    if (inStock !== undefined) { updates.push('in_stock = ?'); params.push(inStock ? 1 : 0); }
+    if (active !== undefined) { updates.push('active = ?'); params.push(active ? 1 : 0); }
+    if (!updates.length) return res.json({ success: false, error: 'Nothing to update.' });
+    params.push(id);
+    await db.query(`UPDATE products SET ${updates.join(', ')} WHERE id = ?`, params);
+    res.json({ success: true });
+  } catch (e) {
+    res.json({ success: false, error: 'Failed to update product flags.' });
+  }
+});
+
+app.post('/api/admin/products/reseed', adminMiddleware, async (req, res) => {
+  try {
+    const seedPath = path.join(__dirname, '../products-seed.json');
+    const seedItems = JSON.parse(fs.readFileSync(seedPath, 'utf8'));
+    let added = 0;
+    for (const p of seedItems) {
+      const [resIns] = await db.query(
+        `INSERT IGNORE INTO products (id, name, price, mrp, category, page_category, cat_label, img, emoji, description, short_desc, badge, type, shelf, rating, sold, sizes_json, in_stock, active)
+         VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+        [p.id, p.name, p.price, p.mrp, p.category, p.pageCategory, p.catLabel, p.img, p.emoji, p.desc, p.shortDesc, p.badge, p.type, p.shelf, p.rating, p.sold, JSON.stringify(p.sizes || []), 1, 1]
+      );
+      if (resIns.affectedRows) added++;
+    }
+    res.json({ success: true, added, message: `Synced ${added} missing products from seed.` });
+  } catch (e) {
+    res.json({ success: false, error: 'Seed sync failed.' });
+  }
+});
+
+app.delete('/api/admin/products/:id', adminMiddleware, async (req, res) => {
+  try {
+    const [result] = await db.query('DELETE FROM products WHERE id = ?', [parseInt(req.params.id)]);
+    if (!result.affectedRows) return res.json({ success: false, error: 'Product not found.' });
+    res.json({ success: true, message: 'Product deleted.' });
+  } catch (e) {
+    res.json({ success: false, error: 'Failed to delete product.' });
+  }
+});
+
+// ════════════════════════════════════════════════════════════════
+//  ADMIN — Promo Codes Management
+// ════════════════════════════════════════════════════════════════
+app.get('/api/admin/promos', adminMiddleware, async (req, res) => {
+  try {
+    const [rows] = await db.query('SELECT * FROM promo_codes ORDER BY created_at DESC');
+    res.json({ success: true, promos: rows });
+  } catch (e) {
+    res.json({ success: false, error: 'Failed to fetch promo codes.' });
+  }
+});
+
+app.post('/api/admin/promos', adminMiddleware, async (req, res) => {
+  try {
+    const { code, discount_type = 'flat', discount_value, max_discount, min_order = 0, first_order_only = 0, usage_limit = null, expires_at = null, active = 1 } = req.body;
+    if (!code || !String(code).trim() || !discount_value) {
+      return res.json({ success: false, error: 'Code and discount value are required.' });
+    }
+    const cleanCode = String(code).trim().toUpperCase();
+    const [result] = await db.query(
+      `INSERT INTO promo_codes (code, discount_type, discount_value, max_discount, min_order, first_order_only, usage_limit, expires_at, active)
+       VALUES (?,?,?,?,?,?,?,?,?)`,
+      [cleanCode, discount_type, Number(discount_value), max_discount ? Number(max_discount) : null, Number(min_order || 0), first_order_only ? 1 : 0, usage_limit ? parseInt(usage_limit) : null, expires_at || null, active ? 1 : 0]
+    );
+    res.json({ success: true, id: result.insertId });
+  } catch (e) {
+    res.json({ success: false, error: e.code === 'ER_DUP_ENTRY' ? 'Promo code already exists.' : 'Failed to create promo code.' });
+  }
+});
+
+app.put('/api/admin/promos/:id', adminMiddleware, async (req, res) => {
+  try {
+    const id = parseInt(req.params.id);
+    const [rows] = await db.query('SELECT * FROM promo_codes WHERE id = ?', [id]);
+    if (!rows.length) return res.json({ success: false, error: 'Promo not found.' });
+    const cur = rows[0];
+    const b = req.body;
+    await db.query(
+      `UPDATE promo_codes SET code=?, discount_type=?, discount_value=?, max_discount=?, min_order=?, first_order_only=?, usage_limit=?, expires_at=?, active=? WHERE id=?`,
+      [
+        b.code !== undefined ? String(b.code).trim().toUpperCase() : cur.code,
+        b.discount_type !== undefined ? b.discount_type : cur.discount_type,
+        b.discount_value !== undefined ? Number(b.discount_value) : cur.discount_value,
+        b.max_discount !== undefined ? (b.max_discount ? Number(b.max_discount) : null) : cur.max_discount,
+        b.min_order !== undefined ? Number(b.min_order || 0) : cur.min_order,
+        b.first_order_only !== undefined ? (b.first_order_only ? 1 : 0) : cur.first_order_only,
+        b.usage_limit !== undefined ? (b.usage_limit ? parseInt(b.usage_limit) : null) : cur.usage_limit,
+        b.expires_at !== undefined ? (b.expires_at || null) : cur.expires_at,
+        b.active !== undefined ? (b.active ? 1 : 0) : cur.active,
+        id
+      ]
+    );
+    res.json({ success: true });
+  } catch (e) {
+    res.json({ success: false, error: 'Failed to update promo.' });
+  }
+});
+
+app.delete('/api/admin/promos/:id', adminMiddleware, async (req, res) => {
+  try {
+    await db.query('DELETE FROM promo_codes WHERE id = ?', [parseInt(req.params.id)]);
+    res.json({ success: true });
+  } catch (e) {
+    res.json({ success: false, error: 'Failed to delete promo.' });
+  }
+});
+
+app.get('/api/admin/promos/:code/usage', adminMiddleware, async (req, res) => {
+  try {
+    const [rows] = await db.query(
+      `SELECT pu.*, u.name as customer_name, u.email as customer_email
+       FROM promo_usage pu LEFT JOIN users u ON pu.user_id = u.id
+       WHERE pu.promo_code = ? ORDER BY pu.used_at DESC LIMIT 100`,
+      [req.params.code.toUpperCase()]
+    );
+    res.json({ success: true, usage: rows });
+  } catch (e) {
+    res.json({ success: false, error: 'Failed to fetch usage.' });
+  }
+});
+
+// ════════════════════════════════════════════════════════════════
+//  ADMIN — Customers & Addresses Management
+// ════════════════════════════════════════════════════════════════
+app.get('/api/admin/customers', adminMiddleware, async (req, res) => {
+  try {
+    const { search = '' } = req.query;
+    let sql = `
+      SELECT u.id, u.name, u.email, u.phone, u.dob, u.delivery_mode, u.created_at,
+             COUNT(DISTINCT o.order_id) as order_count,
+             COALESCE(SUM(CASE WHEN o.status != 'cancelled' THEN o.total ELSE 0 END), 0) as total_spent,
+             MAX(o.created_at) as last_order_at,
+             (SELECT COUNT(*) FROM user_addresses ua WHERE ua.user_id = u.id) as address_count
+      FROM users u
+      LEFT JOIN orders o ON u.id = o.user_id
+      WHERE 1=1
+    `;
+    const params = [];
+    if (search && search.trim()) {
+      const like = '%' + search.trim() + '%';
+      sql += ' AND (u.name LIKE ? OR u.email LIKE ? OR u.phone LIKE ?)';
+      params.push(like, like, like);
+    }
+    sql += ' GROUP BY u.id ORDER BY u.created_at DESC LIMIT 300';
+    const [rows] = await db.query(sql, params);
+    res.json({ success: true, customers: rows });
+  } catch (e) {
+    console.error('Admin customers error:', e);
+    res.json({ success: false, error: 'Failed to load customers.' });
+  }
+});
+
+app.get('/api/admin/customers/:id', adminMiddleware, async (req, res) => {
+  try {
+    const id = parseInt(req.params.id);
+    const [users] = await db.query('SELECT id, name, email, phone, dob, delivery_mode, default_store_id, created_at FROM users WHERE id = ?', [id]);
+    if (!users.length) return res.json({ success: false, error: 'Customer not found.' });
+    const [addresses] = await db.query('SELECT * FROM user_addresses WHERE user_id = ? ORDER BY is_default DESC, created_at DESC', [id]);
+    const [orders] = await db.query('SELECT * FROM orders WHERE user_id = ? ORDER BY created_at DESC', [id]);
+    const [promos] = await db.query('SELECT * FROM promo_usage WHERE user_id = ? ORDER BY used_at DESC', [id]);
+    res.json({ success: true, customer: users[0], addresses, orders, promos });
+  } catch (e) {
+    res.json({ success: false, error: 'Failed to load customer detail.' });
+  }
+});
+
+app.put('/api/admin/customers/:id', adminMiddleware, async (req, res) => {
+  try {
+    const id = parseInt(req.params.id);
+    const { name, email, phone, dob, delivery_mode } = req.body;
+    await db.query(
+      'UPDATE users SET name = ?, email = ?, phone = ?, dob = ?, delivery_mode = ? WHERE id = ?',
+      [name, email, phone || '', dob || null, delivery_mode || null, id]
+    );
+    res.json({ success: true });
+  } catch (e) {
+    res.json({ success: false, error: 'Failed to update customer.' });
+  }
+});
+
+app.post('/api/admin/customers/:id/addresses', adminMiddleware, async (req, res) => {
+  try {
+    const userId = parseInt(req.params.id);
+    const { label, house, street, city, state, pincode, landmark, is_default } = req.body;
+    if (is_default) await db.query('UPDATE user_addresses SET is_default = 0 WHERE user_id = ?', [userId]);
+    const [r] = await db.query(
+      'INSERT INTO user_addresses (user_id, label, house, street, city, state, pincode, landmark, is_default) VALUES (?,?,?,?,?,?,?,?,?)',
+      [userId, label || 'Home', house || '', street || '', city || '', state || '', pincode || '', landmark || '', is_default ? 1 : 0]
+    );
+    res.json({ success: true, id: r.insertId });
+  } catch (e) {
+    res.json({ success: false, error: 'Failed to add address.' });
+  }
+});
+
+app.delete('/api/admin/customers/:id/addresses/:addrId', adminMiddleware, async (req, res) => {
+  try {
+    await db.query('DELETE FROM user_addresses WHERE id = ? AND user_id = ?', [parseInt(req.params.addrId), parseInt(req.params.id)]);
+    res.json({ success: true });
+  } catch (e) {
+    res.json({ success: false, error: 'Failed to delete address.' });
+  }
+});
+
+app.delete('/api/admin/customers/:id', adminMiddleware, async (req, res) => {
+  try {
+    await db.query('DELETE FROM users WHERE id = ?', [parseInt(req.params.id)]);
+    res.json({ success: true });
+  } catch (e) {
+    res.json({ success: false, error: 'Failed to delete customer.' });
+  }
+});
+
+// ════════════════════════════════════════════════════════════════
+//  ADMIN — Reviews Moderation
+// ════════════════════════════════════════════════════════════════
+app.get('/api/admin/reviews', adminMiddleware, async (req, res) => {
+  try {
+    const [rows] = await db.query(
+      `SELECT r.*, p.name as product_name
+       FROM product_reviews r
+       LEFT JOIN products p ON r.product_id = p.id
+       ORDER BY r.created_at DESC LIMIT 200`
+    );
+    res.json({ success: true, reviews: rows });
+  } catch (e) {
+    res.json({ success: false, error: 'Failed to load reviews.' });
+  }
+});
+
+app.put('/api/admin/reviews/:id', adminMiddleware, async (req, res) => {
+  try {
+    const { approved } = req.body;
+    await db.query('UPDATE product_reviews SET approved = ? WHERE id = ?', [approved ? 1 : 0, parseInt(req.params.id)]);
+    res.json({ success: true });
+  } catch (e) {
+    res.json({ success: false, error: 'Failed to update review.' });
+  }
+});
+
+app.delete('/api/admin/reviews/:id', adminMiddleware, async (req, res) => {
+  try {
+    await db.query('DELETE FROM product_reviews WHERE id = ?', [parseInt(req.params.id)]);
+    res.json({ success: true });
+  } catch (e) {
+    res.json({ success: false, error: 'Failed to delete review.' });
+  }
+});
+
+// ════════════════════════════════════════════════════════════════
+//  ADMIN — Notifications & Broadcast Emails
+// ════════════════════════════════════════════════════════════════
+app.post('/api/admin/notifications/send', adminMiddleware, async (req, res) => {
+  try {
+    const { target = 'single', to = '', subject, heading, message } = req.body;
+    if (!subject || !message) return res.json({ success: false, error: 'Subject and message are required.' });
+
+    let recipients = [];
+    if (target === 'all') {
+      const [users] = await db.query('SELECT email, name FROM users WHERE email IS NOT NULL AND email != ""');
+      recipients = users;
+    } else {
+      if (!to || !to.includes('@')) return res.json({ success: false, error: 'Valid recipient email is required.' });
+      recipients = [{ email: to.trim(), name: 'Customer' }];
+    }
+
+    let sentCount = 0;
+    let failCount = 0;
+    for (const r of recipients) {
+      const html = `
+        <div style="font-family:Arial,sans-serif;max-width:540px;margin:0 auto;background:#0D0D0D;color:#F5F0E8;padding:32px;border-radius:12px;">
+          <h2 style="color:#d40d0d;margin-bottom:4px;">O Foods</h2>
+          <p style="color:#7A7068;font-size:13px;margin-bottom:24px;">Pickles · Spices · Snacks</p>
+          ${heading ? `<h3 style="color:#F5F0E8;font-size:20px;margin-bottom:12px;">${heading}</h3>` : ''}
+          <p style="font-size:14px;color:#ddd;line-height:1.7;white-space:pre-line;">${message}</p>
+          <hr style="border:1px solid #333;margin:24px 0;">
+          <p style="font-size:11px;color:#555;">© ${new Date().getFullYear()} O Foods. All rights reserved.</p>
+        </div>
+      `;
+      const mailRes = await sendAndLogEmail({ to: r.email, subject, html, type: target === 'all' ? 'broadcast' : 'direct' });
+      if (mailRes.sent) sentCount++; else failCount++;
+    }
+
+    res.json({ success: true, sentCount, failCount, total: recipients.length });
+  } catch (e) {
+    console.error('Admin notification error:', e);
+    res.json({ success: false, error: 'Failed to send notification.' });
+  }
+});
+
+app.get('/api/admin/notifications/logs', adminMiddleware, async (req, res) => {
+  try {
+    const [rows] = await db.query('SELECT * FROM email_logs ORDER BY created_at DESC LIMIT 100');
+    res.json({ success: true, logs: rows });
+  } catch (e) {
+    res.json({ success: true, logs: [] });
+  }
+});
+
+// ════════════════════════════════════════════════════════════════
+//  ADMIN — Store, Delivery & Fee Settings
+// ════════════════════════════════════════════════════════════════
+app.get('/api/admin/settings', adminMiddleware, async (req, res) => {
+  try {
+    const [rows] = await db.query('SELECT setting_key, setting_value FROM store_settings');
+    const settings = {};
+    rows.forEach(r => {
+      try { settings[r.setting_key] = JSON.parse(r.setting_value); } catch { settings[r.setting_key] = r.setting_value; }
+    });
+    res.json({ success: true, settings });
+  } catch (e) {
+    res.json({ success: false, error: 'Failed to load settings.' });
+  }
+});
+
+app.put('/api/admin/settings', adminMiddleware, async (req, res) => {
+  try {
+    const { stores, delivery, announcement } = req.body;
+    const entries = { stores, delivery, announcement };
+    for (const [k, v] of Object.entries(entries)) {
+      if (v !== undefined) {
+        await db.query(
+          'INSERT INTO store_settings (setting_key, setting_value) VALUES (?, ?) ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)',
+          [k, JSON.stringify(v)]
+        );
+      }
+    }
+    res.json({ success: true, message: 'Settings saved.' });
+  } catch (e) {
+    res.json({ success: false, error: 'Failed to save settings.' });
   }
 });
 

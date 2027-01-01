@@ -1313,6 +1313,7 @@
   <div id="toast"></div>
 
   <script src="delivery-mode.js"></script>
+  <script src="price-sync.js"></script>
   <script>
 const ALL_PRODUCTS = [
   { id: 1, name: 'Tomato Pickle (టమాటా పచ్చడి)', emoji: '🍅', image: 'images/tomato.Webp', desc: 'Tangy sun-dried tomato pickle with red chilli, mustard & sesame oil. Made in small batches using fresh tomatoes, cold-pressed sesame oil, and hand-ground spices. No preservatives, no artificial colours.', badge: 'Popular', type: '', cat: 'pickles', shelf: '9 months', rating: 4.4, sold: '5K+', sizes: [{ label: '250g', price: 179, mrp: 209 }, { label: '500g', price: 359, mrp: 419 }, { label: '1kg', price: 699, mrp: 819 }] },
@@ -1485,6 +1486,13 @@ if (p.image) {
       document.getElementById('det-shelf').textContent = p.shelf;
       document.getElementById('prod-desc').textContent = p.desc;
 
+      const cartBtn = document.querySelector('.btn-cart');
+      const buyBtn = document.querySelector('.btn-buy');
+      if (p.inStock === false) {
+        if (cartBtn) { cartBtn.disabled = true; cartBtn.textContent = 'Out of Stock'; cartBtn.style.opacity = '0.5'; cartBtn.style.cursor = 'not-allowed'; }
+        if (buyBtn) { buyBtn.disabled = true; buyBtn.textContent = 'Currently Unavailable'; buyBtn.style.opacity = '0.5'; buyBtn.style.cursor = 'not-allowed'; }
+      }
+
       renderWeightPills(p, 1);
       renderSimilar(p);
     }
@@ -1606,7 +1614,7 @@ OF.refreshBadge();
     /* ═══════════════════════════════════════════════
        INIT
     ═══════════════════════════════════════════════ */
-    window.addEventListener('DOMContentLoaded', () => {
+    window.addEventListener('DOMContentLoaded', async () => {
       const user = OF.getUser();
       const li = document.getElementById('nav-user-li');
       if (user && li) {
@@ -1617,6 +1625,9 @@ OF.refreshBadge();
 
       // Init DeliveryMode
       DeliveryMode.init();
+
+      await loadLivePrices();
+      applyLivePricesSized(ALL_PRODUCTS);
 
       const id = parseInt(new URLSearchParams(window.location.search).get('id')) || 1;
       const product = ALL_PRODUCTS.find(p => p.id === id) || ALL_PRODUCTS[0];

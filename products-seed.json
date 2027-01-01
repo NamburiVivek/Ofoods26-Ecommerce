@@ -1,45 +1,1663 @@
 [
-  {"id":1,"name":"Tomato Pickle","price":179,"mrp":209,"sizes":[{"label":"250g","price":179,"mrp":209},{"label":"500g","price":359,"mrp":419},{"label":"1kg","price":699,"mrp":819}]},
-  {"id":2,"name":"Mango Pickle","price":179,"mrp":209,"sizes":[{"label":"250g","price":179,"mrp":209},{"label":"500g","price":359,"mrp":419},{"label":"1kg","price":699,"mrp":819}]},
-  {"id":3,"name":"Red Chilli Pickle","price":169,"mrp":199,"sizes":[{"label":"250g","price":169,"mrp":199},{"label":"500g","price":329,"mrp":389},{"label":"1kg","price":649,"mrp":759}]},
-  {"id":4,"name":"Gongura Pickle","price":169,"mrp":199,"sizes":[{"label":"250g","price":169,"mrp":199},{"label":"500g","price":329,"mrp":389},{"label":"1kg","price":649,"mrp":759}]},
-  {"id":6,"name":"Gongura & Red Chilli Pickle","price":179,"mrp":209,"sizes":[{"label":"250g","price":179,"mrp":209},{"label":"500g","price":359,"mrp":419},{"label":"1kg","price":699,"mrp":819}]},
-  {"id":7,"name":"Lemon Pickle","price":169,"mrp":199,"sizes":[{"label":"250g","price":169,"mrp":199},{"label":"500g","price":329,"mrp":389},{"label":"1kg","price":649,"mrp":759}]},
-  {"id":8,"name":"Amla Pickle","price":179,"mrp":209,"sizes":[{"label":"250g","price":179,"mrp":209},{"label":"500g","price":359,"mrp":419},{"label":"1kg","price":699,"mrp":819}]},
-  {"id":9,"name":"Coriander & Mint Pickle","price":179,"mrp":209,"sizes":[{"label":"250g","price":179,"mrp":209},{"label":"500g","price":359,"mrp":419},{"label":"1kg","price":699,"mrp":819}]},
-  {"id":10,"name":"Drumstick Pickle","price":169,"mrp":199,"sizes":[{"label":"250g","price":169,"mrp":199},{"label":"500g","price":329,"mrp":389},{"label":"1kg","price":649,"mrp":759}]},
-  {"id":11,"name":"Raw Tamarind Pickle","price":169,"mrp":199,"sizes":[{"label":"250g","price":169,"mrp":199},{"label":"500g","price":329,"mrp":389},{"label":"1kg","price":649,"mrp":759}]},
-  {"id":12,"name":"Chicken Pickle With Bones","price":329,"mrp":409,"sizes":[{"label":"250g","price":329,"mrp":409},{"label":"500g","price":659,"mrp":809},{"label":"1kg","price":1299,"mrp":1599}]},
-  {"id":13,"name":"Boneless Chicken Pickle","price":379,"mrp":489,"sizes":[{"label":"250g","price":379,"mrp":489},{"label":"500g","price":759,"mrp":969},{"label":"1kg","price":1499,"mrp":1919}]},
-  {"id":14,"name":"Prawns Pickle","price":509,"mrp":689,"sizes":[{"label":"250g","price":509,"mrp":689},{"label":"500g","price":1009,"mrp":1369},{"label":"1kg","price":1999,"mrp":2719}]},
-  {"id":15,"name":"Mutton Pickle","price":629,"mrp":889,"sizes":[{"label":"250g","price":629,"mrp":889},{"label":"500g","price":1259,"mrp":1769},{"label":"1kg","price":2499,"mrp":3519}]},
-  {"id":31,"name":"Garam Masala Powder","price":99,"mrp":119,"sizes":[{"label":"100g","price":99,"mrp":119},{"label":"250g","price":189,"mrp":229},{"label":"500g","price":379,"mrp":449},{"label":"1kg","price":749,"mrp":879}]},
-  {"id":32,"name":"Sambar Masala Powder","price":99,"mrp":119,"sizes":[{"label":"100g","price":99,"mrp":119},{"label":"250g","price":189,"mrp":229},{"label":"500g","price":379,"mrp":449},{"label":"1kg","price":749,"mrp":879}]},
-  {"id":33,"name":"Rasam Powder","price":89,"mrp":119,"sizes":[{"label":"100g","price":89,"mrp":119},{"label":"250g","price":179,"mrp":229},{"label":"500g","price":359,"mrp":449},{"label":"1kg","price":699,"mrp":879}]},
-  {"id":34,"name":"Chicken Masala Powder","price":109,"mrp":129,"sizes":[{"label":"100g","price":109,"mrp":129},{"label":"250g","price":209,"mrp":259},{"label":"500g","price":409,"mrp":509},{"label":"1kg","price":799,"mrp":999}]},
-  {"id":35,"name":"Mutton Masala Powder","price":109,"mrp":129,"sizes":[{"label":"100g","price":109,"mrp":129},{"label":"250g","price":209,"mrp":259},{"label":"500g","price":409,"mrp":509},{"label":"1kg","price":799,"mrp":999}]},
-  {"id":36,"name":"Sambar Chilli Powder","price":89,"mrp":129,"sizes":[{"label":"100g","price":89,"mrp":129},{"label":"250g","price":179,"mrp":249},{"label":"500g","price":359,"mrp":489},{"label":"1kg","price":699,"mrp":959}]},
-  {"id":37,"name":"Green Chilli Powder","price":89,"mrp":109,"sizes":[{"label":"100g","price":89,"mrp":109},{"label":"250g","price":169,"mrp":209},{"label":"500g","price":329,"mrp":409},{"label":"1kg","price":649,"mrp":799}]},
-  {"id":38,"name":"Curry Leaf Chilli Powder","price":89,"mrp":119,"sizes":[{"label":"100g","price":89,"mrp":119},{"label":"250g","price":179,"mrp":229},{"label":"500g","price":359,"mrp":449},{"label":"1kg","price":699,"mrp":879}]},
-  {"id":39,"name":"Coconut Chilli Powder","price":89,"mrp":119,"sizes":[{"label":"100g","price":89,"mrp":119},{"label":"250g","price":169,"mrp":229},{"label":"500g","price":329,"mrp":449},{"label":"1kg","price":649,"mrp":879}]},
-  {"id":40,"name":"Dry Roasted Spice Powder","price":89,"mrp":119,"sizes":[{"label":"100g","price":89,"mrp":119},{"label":"250g","price":179,"mrp":229},{"label":"500g","price":359,"mrp":449},{"label":"1kg","price":699,"mrp":879}]},
-  {"id":41,"name":"Drumstick Leaf Powder","price":89,"mrp":109,"sizes":[{"label":"100g","price":89,"mrp":109},{"label":"250g","price":169,"mrp":209},{"label":"500g","price":329,"mrp":409},{"label":"1kg","price":649,"mrp":799}]},
-  {"id":42,"name":"Idli Chilli Powder","price":99,"mrp":119,"sizes":[{"label":"100g","price":99,"mrp":119},{"label":"250g","price":189,"mrp":229},{"label":"500g","price":379,"mrp":449},{"label":"1kg","price":749,"mrp":879}]},
-  {"id":43,"name":"Idli Chutney Powder","price":89,"mrp":109,"sizes":[{"label":"100g","price":89,"mrp":109},{"label":"250g","price":169,"mrp":209},{"label":"500g","price":329,"mrp":409},{"label":"1kg","price":649,"mrp":799}]},
-  {"id":44,"name":"Sesame Chilli Powder","price":89,"mrp":119,"sizes":[{"label":"100g","price":89,"mrp":119},{"label":"250g","price":179,"mrp":229},{"label":"500g","price":359,"mrp":449},{"label":"1kg","price":699,"mrp":879}]},
-  {"id":50,"name":"Rice Flour Wafers","price":129,"mrp":159,"sizes":[{"label":"250g","price":129,"mrp":159},{"label":"500g","price":259,"mrp":309},{"label":"1kg","price":499,"mrp":599}]},
-  {"id":51,"name":"Semolina Wafers","price":179,"mrp":209,"sizes":[{"label":"250g","price":179,"mrp":209},{"label":"500g","price":359,"mrp":419},{"label":"1kg","price":699,"mrp":819}]},
-  {"id":52,"name":"Tomato Wafers","price":159,"mrp":189,"sizes":[{"label":"250g","price":159,"mrp":189},{"label":"500g","price":309,"mrp":369},{"label":"1kg","price":599,"mrp":719}]},
-  {"id":58,"name":"Beetroot Wafers","price":159,"mrp":189,"sizes":[{"label":"250g","price":159,"mrp":189},{"label":"500g","price":309,"mrp":369},{"label":"1kg","price":599,"mrp":719}]},
-  {"id":59,"name":"Carrot Wafers","price":139,"mrp":189,"sizes":[{"label":"250g","price":139,"mrp":189},{"label":"500g","price":279,"mrp":369},{"label":"1kg","price":549,"mrp":719}]},
-  {"id":70,"name":"Boondi Mixture","price":109,"mrp":129,"sizes":[{"label":"250g","price":109,"mrp":129},{"label":"500g","price":209,"mrp":249},{"label":"1kg","price":399,"mrp":479}]},
-  {"id":71,"name":"Rice Crackers","price":89,"mrp":129,"sizes":[{"label":"250g","price":89,"mrp":129},{"label":"500g","price":179,"mrp":249},{"label":"1kg","price":349,"mrp":479}]},
-  {"id":72,"name":"Chakaralu","price":109,"mrp":129,"sizes":[{"label":"250g","price":109,"mrp":129},{"label":"500g","price":209,"mrp":249},{"label":"1kg","price":399,"mrp":479}]},
-  {"id":73,"name":"Gram Flour Laddu","price":109,"mrp":129,"sizes":[{"label":"250g","price":109,"mrp":129},{"label":"500g","price":209,"mrp":249},{"label":"1kg","price":399,"mrp":479}]},
-  {"id":74,"name":"Shell Shaped Sweet","price":119,"mrp":129,"sizes":[{"label":"250g","price":119,"mrp":129},{"label":"500g","price":229,"mrp":249},{"label":"1kg","price":449,"mrp":479}]},
-  {"id":75,"name":"Crescent Sweet","price":109,"mrp":129,"sizes":[{"label":"250g","price":109,"mrp":129},{"label":"500g","price":209,"mrp":249},{"label":"1kg","price":399,"mrp":479}]},
-  {"id":76,"name":"Sweet Boondi","price":129,"mrp":159,"sizes":[{"label":"250g","price":129,"mrp":159},{"label":"500g","price":259,"mrp":309},{"label":"1kg","price":499,"mrp":599}]},
-  {"id":77,"name":"Roasted Gram Laddu","price":209,"mrp":239,"sizes":[{"label":"250g","price":209,"mrp":239},{"label":"500g","price":409,"mrp":479},{"label":"1kg","price":799,"mrp":949}]},
-  {"id":78,"name":"Sesame Laddu","price":159,"mrp":189,"sizes":[{"label":"250g","price":159,"mrp":189},{"label":"500g","price":309,"mrp":369},{"label":"1kg","price":599,"mrp":719}]},
-  {"id":79,"name":"Rice Flour Sweet","price":179,"mrp":229,"sizes":[{"label":"250g","price":179,"mrp":229},{"label":"500g","price":359,"mrp":449},{"label":"1kg","price":699,"mrp":879}]}
+  {
+    "id": 1,
+    "name": "Tomato Pickle (టమాటా పచ్చడి)",
+    "price": 179,
+    "mrp": 209,
+    "category": "veg-pickles",
+    "pageCategory": "pickles",
+    "catLabel": "Veg Pickle",
+    "img": "images/tomato.Webp",
+    "emoji": "🍅",
+    "desc": "Tangy sun-dried tomato pickle with red chilli, mustard & sesame oil. Made in small batches using fresh tomatoes, cold-pressed sesame oil, and hand-ground spices. No preservatives, no artificial colours.",
+    "shortDesc": "Tangy sun-dried tomato pickle with red chilli, mustard & sesame oil.",
+    "badge": "Popular",
+    "type": "",
+    "shelf": "9 months",
+    "rating": 4.4,
+    "sold": "5K+",
+    "sizes": [
+      {
+        "label": "250g",
+        "price": 179,
+        "mrp": 209
+      },
+      {
+        "label": "500g",
+        "price": 359,
+        "mrp": 419
+      },
+      {
+        "label": "1kg",
+        "price": 699,
+        "mrp": 819
+      }
+    ],
+    "inStock": true,
+    "active": true
+  },
+  {
+    "id": 2,
+    "name": "Mango Pickle (మామిడికాయ పచ్చడి)",
+    "price": 179,
+    "mrp": 209,
+    "category": "veg-pickles",
+    "pageCategory": "pickles",
+    "catLabel": "Veg Pickle",
+    "img": "images/mango.Webp",
+    "emoji": "🥭",
+    "desc": "Traditional Andhra raw mango pickle with mustard, red chilli & sesame oil.",
+    "shortDesc": "Traditional Andhra raw mango pickle with mustard, red chilli & sesame oil.",
+    "badge": "Bestseller",
+    "type": "",
+    "shelf": "12 months",
+    "rating": 4.5,
+    "sold": "8K+",
+    "sizes": [
+      {
+        "label": "250g",
+        "price": 179,
+        "mrp": 209
+      },
+      {
+        "label": "500g",
+        "price": 359,
+        "mrp": 419
+      },
+      {
+        "label": "1kg",
+        "price": 699,
+        "mrp": 819
+      }
+    ],
+    "inStock": true,
+    "active": true
+  },
+  {
+    "id": 3,
+    "name": "Red Chilli Pickle (పండు మిర్చి పచ్చడి)",
+    "price": 169,
+    "mrp": 199,
+    "category": "veg-pickles",
+    "pageCategory": "pickles",
+    "catLabel": "Veg Pickle",
+    "img": "images/red chilli.Webp",
+    "emoji": "🌶️",
+    "desc": "Bold ripe red chilli pickle with gingelly oil and mustard seeds.",
+    "shortDesc": "Bold ripe red chilli pickle with gingelly oil and mustard seeds.",
+    "badge": "Spicy",
+    "type": "spicy",
+    "shelf": "10 months",
+    "rating": 4.3,
+    "sold": "4K+",
+    "sizes": [
+      {
+        "label": "250g",
+        "price": 169,
+        "mrp": 199
+      },
+      {
+        "label": "500g",
+        "price": 329,
+        "mrp": 389
+      },
+      {
+        "label": "1kg",
+        "price": 649,
+        "mrp": 759
+      }
+    ],
+    "inStock": true,
+    "active": true
+  },
+  {
+    "id": 4,
+    "name": "Gongura Pickle (గోంగూర పచ్చడి)",
+    "price": 169,
+    "mrp": 199,
+    "category": "veg-pickles",
+    "pageCategory": "pickles",
+    "catLabel": "Veg Pickle",
+    "img": "images/gongura.Webp",
+    "emoji": "🫚",
+    "desc": "Zesty gongura pickle in a tangy tamarind and chilli base.",
+    "shortDesc": "Zesty gongura pickle in a tangy tamarind and chilli base.",
+    "badge": "Classic",
+    "type": "",
+    "shelf": "9 months",
+    "rating": 4.2,
+    "sold": "3K+",
+    "sizes": [
+      {
+        "label": "250g",
+        "price": 169,
+        "mrp": 199
+      },
+      {
+        "label": "500g",
+        "price": 329,
+        "mrp": 389
+      },
+      {
+        "label": "1kg",
+        "price": 649,
+        "mrp": 759
+      }
+    ],
+    "inStock": true,
+    "active": true
+  },
+  {
+    "id": 6,
+    "name": "Gongura & Red Chilli Pickle (గోంగూర మిర్చి పచ్చడి)",
+    "price": 179,
+    "mrp": 209,
+    "category": "veg-pickles",
+    "pageCategory": "pickles",
+    "catLabel": "Veg Pickle",
+    "img": "images/redchilli&pandumirchi.Webp",
+    "emoji": "🌿",
+    "desc": "Sorrel leaf and red chilli pickle — bold, sour and addictive.",
+    "shortDesc": "Sorrel leaf and red chilli pickle — bold, sour and addictive.",
+    "badge": "Spicy",
+    "type": "spicy",
+    "shelf": "10 months",
+    "rating": 4.6,
+    "sold": "7K+",
+    "sizes": [
+      {
+        "label": "250g",
+        "price": 179,
+        "mrp": 209
+      },
+      {
+        "label": "500g",
+        "price": 359,
+        "mrp": 419
+      },
+      {
+        "label": "1kg",
+        "price": 699,
+        "mrp": 819
+      }
+    ],
+    "inStock": true,
+    "active": true
+  },
+  {
+    "id": 7,
+    "name": "Lemon Pickle (నిమ్మకాయ పచ్చడి)",
+    "price": 169,
+    "mrp": 199,
+    "category": "veg-pickles",
+    "pageCategory": "pickles",
+    "catLabel": "Veg Pickle",
+    "img": "images/Lemon.Webp",
+    "emoji": "🍋",
+    "desc": "Sun-cured lemon wedges in a tangy spiced brine with fenugreek.",
+    "shortDesc": "Sun-cured lemon wedges in a tangy spiced brine with fenugreek.",
+    "badge": "Classic",
+    "type": "",
+    "shelf": "9 months",
+    "rating": 4.3,
+    "sold": "5K+",
+    "sizes": [
+      {
+        "label": "250g",
+        "price": 169,
+        "mrp": 199
+      },
+      {
+        "label": "500g",
+        "price": 329,
+        "mrp": 389
+      },
+      {
+        "label": "1kg",
+        "price": 649,
+        "mrp": 759
+      }
+    ],
+    "inStock": true,
+    "active": true
+  },
+  {
+    "id": 8,
+    "name": "Amla Pickle (ఉసిరికాయ పచ్చడి)",
+    "price": 179,
+    "mrp": 209,
+    "category": "veg-pickles",
+    "pageCategory": "pickles",
+    "catLabel": "Veg Pickle",
+    "img": "images/amala.Webp",
+    "emoji": "🫒",
+    "desc": "Indian gooseberry pickle with mustard, chilli and spices.",
+    "shortDesc": "Indian gooseberry pickle with mustard, chilli and spices.",
+    "badge": "Healthy",
+    "type": "",
+    "shelf": "10 months",
+    "rating": 4.2,
+    "sold": "3K+",
+    "sizes": [
+      {
+        "label": "250g",
+        "price": 179,
+        "mrp": 209
+      },
+      {
+        "label": "500g",
+        "price": 359,
+        "mrp": 419
+      },
+      {
+        "label": "1kg",
+        "price": 699,
+        "mrp": 819
+      }
+    ],
+    "inStock": true,
+    "active": true
+  },
+  {
+    "id": 9,
+    "name": "Coriander & Mint Pickle (కొత్తిమీర పుదీనా పచ్చడి)",
+    "price": 179,
+    "mrp": 209,
+    "category": "veg-pickles",
+    "pageCategory": "pickles",
+    "catLabel": "Veg Pickle",
+    "img": "images/kotimerra.Webp",
+    "emoji": "🌱",
+    "desc": "Fresh coriander and mint blended into a vibrant aromatic pickle.",
+    "shortDesc": "Fresh coriander and mint blended into a vibrant aromatic pickle.",
+    "badge": "New",
+    "type": "new",
+    "shelf": "6 months",
+    "rating": 4,
+    "sold": "2K+",
+    "sizes": [
+      {
+        "label": "250g",
+        "price": 179,
+        "mrp": 209
+      },
+      {
+        "label": "500g",
+        "price": 359,
+        "mrp": 419
+      },
+      {
+        "label": "1kg",
+        "price": 699,
+        "mrp": 819
+      }
+    ],
+    "inStock": true,
+    "active": true
+  },
+  {
+    "id": 10,
+    "name": "Drumstick Pickle (మునగకాయ పచ్చడి)",
+    "price": 169,
+    "mrp": 199,
+    "category": "veg-pickles",
+    "pageCategory": "pickles",
+    "catLabel": "Veg Pickle",
+    "img": "images/munakaya.Webp",
+    "emoji": "🥒",
+    "desc": "Tender drumstick (Munagakaya) pickle blended with traditional spices for a rich homemade taste.",
+    "shortDesc": "Tender drumstick pieces blended with traditional spices for a rich, authentic homemade pickle.",
+    "badge": "Traditional",
+    "type": "",
+    "shelf": "10 months",
+    "rating": 4.3,
+    "sold": "2K+",
+    "sizes": [
+      {
+        "label": "250g",
+        "price": 169,
+        "mrp": 199
+      },
+      {
+        "label": "500g",
+        "price": 329,
+        "mrp": 389
+      },
+      {
+        "label": "1kg",
+        "price": 649,
+        "mrp": 759
+      }
+    ],
+    "inStock": true,
+    "active": true
+  },
+  {
+    "id": 11,
+    "name": "Raw Tamarind Pickle (చింతకాయ పచ్చడి)",
+    "price": 169,
+    "mrp": 199,
+    "category": "veg-pickles",
+    "pageCategory": "pickles",
+    "catLabel": "Veg Pickle",
+    "img": "images/chinthakaya.Webp",
+    "emoji": "🌿",
+    "desc": "Authentic tamarind (Chintakaya) pickle packed with tangy, spicy and traditional Andhra flavors.",
+    "shortDesc": "Tangy raw tamarind blended with premium spices to create a bold and traditional Andhra pickle.",
+    "badge": "Popular",
+    "type": "",
+    "shelf": "10 months",
+    "rating": 4.5,
+    "sold": "4K+",
+    "sizes": [
+      {
+        "label": "250g",
+        "price": 169,
+        "mrp": 199
+      },
+      {
+        "label": "500g",
+        "price": 329,
+        "mrp": 389
+      },
+      {
+        "label": "1kg",
+        "price": 649,
+        "mrp": 759
+      }
+    ],
+    "inStock": true,
+    "active": true
+  },
+  {
+    "id": 12,
+    "name": "Chicken Pickle With Bones (చికెన్ పచ్చడి)",
+    "price": 329,
+    "mrp": 409,
+    "category": "nonveg-pickles",
+    "pageCategory": "pickles",
+    "catLabel": "Non-Veg Pickle",
+    "img": "images/chicken bones.Webp",
+    "emoji": "🍗",
+    "desc": "Country chicken pieces slow-cooked in spicy Andhra marinade with bones.",
+    "shortDesc": "Country chicken pieces slow-cooked in spicy Andhra marinade with bones.",
+    "badge": "Spicy",
+    "type": "nonveg",
+    "shelf": "3 months",
+    "rating": 4.6,
+    "sold": "6K+",
+    "sizes": [
+      {
+        "label": "250g",
+        "price": 329,
+        "mrp": 409
+      },
+      {
+        "label": "500g",
+        "price": 659,
+        "mrp": 809
+      },
+      {
+        "label": "1kg",
+        "price": 1299,
+        "mrp": 1599
+      }
+    ],
+    "inStock": true,
+    "active": true
+  },
+  {
+    "id": 13,
+    "name": "Boneless Chicken Pickle (చికెన్ పచ్చడి బోన్‌లెస్)",
+    "price": 379,
+    "mrp": 489,
+    "category": "nonveg-pickles",
+    "pageCategory": "pickles",
+    "catLabel": "Non-Veg Pickle",
+    "img": "images/boneless.Webp",
+    "emoji": "🍖",
+    "desc": "Tender boneless chicken chunks in a fiery red chilli & gingelly oil base.",
+    "shortDesc": "Tender boneless chicken chunks in a fiery red chilli & gingelly oil base.",
+    "badge": "Bestseller",
+    "type": "nonveg",
+    "shelf": "3 months",
+    "rating": 4.7,
+    "sold": "9K+",
+    "sizes": [
+      {
+        "label": "250g",
+        "price": 379,
+        "mrp": 489
+      },
+      {
+        "label": "500g",
+        "price": 759,
+        "mrp": 969
+      },
+      {
+        "label": "1kg",
+        "price": 1499,
+        "mrp": 1919
+      }
+    ],
+    "inStock": true,
+    "active": true
+  },
+  {
+    "id": 14,
+    "name": "Prawns Pickle (రొయ్యల పచ్చడి)",
+    "price": 509,
+    "mrp": 689,
+    "category": "nonveg-pickles",
+    "pageCategory": "pickles",
+    "catLabel": "Non-Veg Pickle",
+    "img": "images/prawn.Webp",
+    "emoji": "🦐",
+    "desc": "Juicy prawns marinated in coastal Andhra spices — tangy and bold.",
+    "shortDesc": "Juicy prawns marinated in coastal Andhra spices — tangy and bold.",
+    "badge": "Premium",
+    "type": "nonveg",
+    "shelf": "2 months",
+    "rating": 4.5,
+    "sold": "4K+",
+    "sizes": [
+      {
+        "label": "250g",
+        "price": 509,
+        "mrp": 689
+      },
+      {
+        "label": "500g",
+        "price": 1009,
+        "mrp": 1369
+      },
+      {
+        "label": "1kg",
+        "price": 1999,
+        "mrp": 2719
+      }
+    ],
+    "inStock": true,
+    "active": true
+  },
+  {
+    "id": 15,
+    "name": "Mutton Pickle (మటన్ పచ్చడి)",
+    "price": 629,
+    "mrp": 889,
+    "category": "nonveg-pickles",
+    "pageCategory": "pickles",
+    "catLabel": "Non-Veg Pickle",
+    "img": "images/mutton.Webp",
+    "emoji": "🥩",
+    "desc": "Slow-cooked mutton pieces in a rich spicy pickle masala.",
+    "shortDesc": "Slow-cooked mutton pieces in a rich spicy pickle masala.",
+    "badge": "Special",
+    "type": "nonveg",
+    "shelf": "2 months",
+    "rating": 4.6,
+    "sold": "5K+",
+    "sizes": [
+      {
+        "label": "250g",
+        "price": 629,
+        "mrp": 889
+      },
+      {
+        "label": "500g",
+        "price": 1259,
+        "mrp": 1769
+      },
+      {
+        "label": "1kg",
+        "price": 2499,
+        "mrp": 3519
+      }
+    ],
+    "inStock": true,
+    "active": true
+  },
+  {
+    "id": 31,
+    "name": "Garam Masala Powder (గరం మసాలా పొడి)",
+    "price": 99,
+    "mrp": 119,
+    "category": "spices",
+    "pageCategory": "spices",
+    "catLabel": "Masala Powder",
+    "img": "images/garam masala.Webp",
+    "emoji": "✨",
+    "desc": "Whole spices stone-ground: cloves, cinnamon, cardamom & black pepper.",
+    "shortDesc": "Whole spices stone-ground: cloves, cinnamon, cardamom & black pepper.",
+    "badge": "Bestseller",
+    "type": "",
+    "shelf": "24 months",
+    "rating": 4.6,
+    "sold": "10K+",
+    "sizes": [
+      {
+        "label": "100g",
+        "price": 99,
+        "mrp": 119
+      },
+      {
+        "label": "250g",
+        "price": 189,
+        "mrp": 229
+      },
+      {
+        "label": "500g",
+        "price": 379,
+        "mrp": 449
+      },
+      {
+        "label": "1kg",
+        "price": 749,
+        "mrp": 879
+      }
+    ],
+    "inStock": true,
+    "active": true
+  },
+  {
+    "id": 32,
+    "name": "Sambar Masala Powder (సాంబార్ పొడి)",
+    "price": 99,
+    "mrp": 119,
+    "category": "spices",
+    "pageCategory": "spices",
+    "catLabel": "Masala Powder",
+    "img": "images/sambar powder.Webp",
+    "emoji": "🟤",
+    "desc": "Authentic homestyle blend with coriander, cumin, curry leaves & dry chilli.",
+    "shortDesc": "Authentic homestyle blend with coriander, cumin, curry leaves & dry chilli.",
+    "badge": "Classic",
+    "type": "",
+    "shelf": "18 months",
+    "rating": 4.4,
+    "sold": "7K+",
+    "sizes": [
+      {
+        "label": "100g",
+        "price": 99,
+        "mrp": 119
+      },
+      {
+        "label": "250g",
+        "price": 189,
+        "mrp": 229
+      },
+      {
+        "label": "500g",
+        "price": 379,
+        "mrp": 449
+      },
+      {
+        "label": "1kg",
+        "price": 749,
+        "mrp": 879
+      }
+    ],
+    "inStock": true,
+    "active": true
+  },
+  {
+    "id": 33,
+    "name": "Rasam Powder (రసం పొడి)",
+    "price": 89,
+    "mrp": 119,
+    "category": "spices",
+    "pageCategory": "spices",
+    "catLabel": "Masala Powder",
+    "img": "images/rasam karam.Webp",
+    "emoji": "🌿",
+    "desc": "Tangy, peppery rasam spice blend for authentic South Indian soup.",
+    "shortDesc": "Tangy, peppery rasam spice blend for authentic South Indian soup.",
+    "badge": "Popular",
+    "type": "",
+    "shelf": "18 months",
+    "rating": 4.3,
+    "sold": "4K+",
+    "sizes": [
+      {
+        "label": "100g",
+        "price": 89,
+        "mrp": 119
+      },
+      {
+        "label": "250g",
+        "price": 179,
+        "mrp": 229
+      },
+      {
+        "label": "500g",
+        "price": 359,
+        "mrp": 449
+      },
+      {
+        "label": "1kg",
+        "price": 699,
+        "mrp": 879
+      }
+    ],
+    "inStock": true,
+    "active": true
+  },
+  {
+    "id": 34,
+    "name": "Chicken Masala Powder (చికెన్ మసాలా పొడి)",
+    "price": 109,
+    "mrp": 129,
+    "category": "spices",
+    "pageCategory": "spices",
+    "catLabel": "Masala Powder",
+    "img": "images/chicken karam.Webp",
+    "emoji": "🍗",
+    "desc": "Bold aromatic masala blend crafted for chicken curries and biryanis.",
+    "shortDesc": "Bold aromatic masala blend crafted for chicken curries and biryanis.",
+    "badge": "Bestseller",
+    "type": "nonveg",
+    "shelf": "18 months",
+    "rating": 4.5,
+    "sold": "8K+",
+    "sizes": [
+      {
+        "label": "100g",
+        "price": 109,
+        "mrp": 129
+      },
+      {
+        "label": "250g",
+        "price": 209,
+        "mrp": 259
+      },
+      {
+        "label": "500g",
+        "price": 409,
+        "mrp": 509
+      },
+      {
+        "label": "1kg",
+        "price": 799,
+        "mrp": 999
+      }
+    ],
+    "inStock": true,
+    "active": true
+  },
+  {
+    "id": 35,
+    "name": "Mutton Masala Powder (మటన్ మసాలా పొడి)",
+    "price": 109,
+    "mrp": 129,
+    "category": "spices",
+    "pageCategory": "spices",
+    "catLabel": "Masala Powder",
+    "img": "images/mutton karam.Webp",
+    "emoji": "🥩",
+    "desc": "Rich, robust mutton masala with whole dry spices for depth of flavour.",
+    "shortDesc": "Rich, robust mutton masala with whole dry spices for depth of flavour.",
+    "badge": "Premium",
+    "type": "nonveg",
+    "shelf": "18 months",
+    "rating": 4.4,
+    "sold": "4K+",
+    "sizes": [
+      {
+        "label": "100g",
+        "price": 109,
+        "mrp": 129
+      },
+      {
+        "label": "250g",
+        "price": 209,
+        "mrp": 259
+      },
+      {
+        "label": "500g",
+        "price": 409,
+        "mrp": 509
+      },
+      {
+        "label": "1kg",
+        "price": 799,
+        "mrp": 999
+      }
+    ],
+    "inStock": true,
+    "active": true
+  },
+  {
+    "id": 36,
+    "name": "Sambar Chilli Powder (సాంబార్ కారం)",
+    "price": 89,
+    "mrp": 129,
+    "category": "spices",
+    "pageCategory": "spices",
+    "catLabel": "Karam Powder",
+    "img": "images/Sambar Karam.Webp",
+    "emoji": "🌶️",
+    "desc": "Classic Andhra-style sambar chilli powder with curry leaves & garlic.",
+    "shortDesc": "Classic Andhra-style sambar chilli powder with curry leaves & garlic.",
+    "badge": "Spicy",
+    "type": "spicy",
+    "shelf": "12 months",
+    "rating": 4.5,
+    "sold": "6K+",
+    "sizes": [
+      {
+        "label": "100g",
+        "price": 89,
+        "mrp": 129
+      },
+      {
+        "label": "250g",
+        "price": 179,
+        "mrp": 249
+      },
+      {
+        "label": "500g",
+        "price": 359,
+        "mrp": 489
+      },
+      {
+        "label": "1kg",
+        "price": 699,
+        "mrp": 959
+      }
+    ],
+    "inStock": true,
+    "active": true
+  },
+  {
+    "id": 37,
+    "name": "Green Chilli Powder (పచ్చి కారం)",
+    "price": 89,
+    "mrp": 109,
+    "category": "spices",
+    "pageCategory": "spices",
+    "catLabel": "Karam Powder",
+    "img": "images/pachi karam.Webp",
+    "emoji": "🌱",
+    "desc": "Fresh raw green chilli powder blend — fiery and flavourful.",
+    "shortDesc": "Fresh raw green chilli powder blend — fiery and flavourful.",
+    "badge": "Spicy",
+    "type": "spicy",
+    "shelf": "10 months",
+    "rating": 4.3,
+    "sold": "4K+",
+    "sizes": [
+      {
+        "label": "100g",
+        "price": 89,
+        "mrp": 109
+      },
+      {
+        "label": "250g",
+        "price": 169,
+        "mrp": 209
+      },
+      {
+        "label": "500g",
+        "price": 329,
+        "mrp": 409
+      },
+      {
+        "label": "1kg",
+        "price": 649,
+        "mrp": 799
+      }
+    ],
+    "inStock": true,
+    "active": true
+  },
+  {
+    "id": 38,
+    "name": "Curry Leaf Chilli Powder (కరివేపాకు కారం)",
+    "price": 89,
+    "mrp": 119,
+    "category": "spices",
+    "pageCategory": "spices",
+    "catLabel": "Karam Powder",
+    "img": "images/curry leaf.Webp",
+    "emoji": "🍃",
+    "desc": "Aromatic curry leaf chilli powder — a South Indian staple.",
+    "shortDesc": "Aromatic curry leaf chilli powder — a South Indian staple.",
+    "badge": "Aromatic",
+    "type": "",
+    "shelf": "12 months",
+    "rating": 4.4,
+    "sold": "5K+",
+    "sizes": [
+      {
+        "label": "100g",
+        "price": 89,
+        "mrp": 119
+      },
+      {
+        "label": "250g",
+        "price": 179,
+        "mrp": 229
+      },
+      {
+        "label": "500g",
+        "price": 359,
+        "mrp": 449
+      },
+      {
+        "label": "1kg",
+        "price": 699,
+        "mrp": 879
+      }
+    ],
+    "inStock": true,
+    "active": true
+  },
+  {
+    "id": 39,
+    "name": "Coconut Chilli Powder (కొబ్బరి కారం)",
+    "price": 89,
+    "mrp": 119,
+    "category": "spices",
+    "pageCategory": "spices",
+    "catLabel": "Karam Powder",
+    "img": "images/cobari karam.Webp",
+    "emoji": "🥥",
+    "desc": "Toasted coconut and red chilli powder blend, great with rice.",
+    "shortDesc": "Toasted coconut and red chilli powder blend, great with rice.",
+    "badge": "Unique",
+    "type": "",
+    "shelf": "10 months",
+    "rating": 4.3,
+    "sold": "3K+",
+    "sizes": [
+      {
+        "label": "100g",
+        "price": 89,
+        "mrp": 119
+      },
+      {
+        "label": "250g",
+        "price": 169,
+        "mrp": 229
+      },
+      {
+        "label": "500g",
+        "price": 329,
+        "mrp": 449
+      },
+      {
+        "label": "1kg",
+        "price": 649,
+        "mrp": 879
+      }
+    ],
+    "inStock": true,
+    "active": true
+  },
+  {
+    "id": 40,
+    "name": "Dry Roasted Spice Powder (మాడుపు కారం)",
+    "price": 89,
+    "mrp": 119,
+    "category": "spices",
+    "pageCategory": "spices",
+    "catLabel": "Karam Powder",
+    "img": "images/madupu karam.Webp",
+    "emoji": "🟠",
+    "desc": "Traditional Andhra dry roasted spice powder for rice and curries.",
+    "shortDesc": "Traditional Andhra dry roasted spice powder for rice and curries.",
+    "badge": "Classic",
+    "type": "",
+    "shelf": "12 months",
+    "rating": 4.2,
+    "sold": "3K+",
+    "sizes": [
+      {
+        "label": "100g",
+        "price": 89,
+        "mrp": 119
+      },
+      {
+        "label": "250g",
+        "price": 179,
+        "mrp": 229
+      },
+      {
+        "label": "500g",
+        "price": 359,
+        "mrp": 449
+      },
+      {
+        "label": "1kg",
+        "price": 699,
+        "mrp": 879
+      }
+    ],
+    "inStock": true,
+    "active": true
+  },
+  {
+    "id": 41,
+    "name": "Drumstick Leaf Powder (మునగాకు కారం)",
+    "price": 89,
+    "mrp": 109,
+    "category": "spices",
+    "pageCategory": "spices",
+    "catLabel": "Karam Powder",
+    "img": "images/munagaku karam.Webp",
+    "emoji": "🌿",
+    "desc": "Nutritious drumstick leaf chilli powder packed with iron and vitamins.",
+    "shortDesc": "Nutritious drumstick leaf chilli powder packed with iron and vitamins.",
+    "badge": "Healthy",
+    "type": "new",
+    "shelf": "10 months",
+    "rating": 4.1,
+    "sold": "2K+",
+    "sizes": [
+      {
+        "label": "100g",
+        "price": 89,
+        "mrp": 109
+      },
+      {
+        "label": "250g",
+        "price": 169,
+        "mrp": 209
+      },
+      {
+        "label": "500g",
+        "price": 329,
+        "mrp": 409
+      },
+      {
+        "label": "1kg",
+        "price": 649,
+        "mrp": 799
+      }
+    ],
+    "inStock": true,
+    "active": true
+  },
+  {
+    "id": 42,
+    "name": "Idli Chilli Powder (ఇడ్లీ కారం)",
+    "price": 99,
+    "mrp": 119,
+    "category": "spices",
+    "pageCategory": "spices",
+    "catLabel": "Karam Powder",
+    "img": "images/Idly karam.Webp",
+    "emoji": "🍚",
+    "desc": "Classic South Indian idly chilli powder — perfect with ghee on idly.",
+    "shortDesc": "Classic South Indian idly chilli powder — perfect with ghee on idly.",
+    "badge": "Essential",
+    "type": "",
+    "shelf": "12 months",
+    "rating": 4.4,
+    "sold": "6K+",
+    "sizes": [
+      {
+        "label": "100g",
+        "price": 99,
+        "mrp": 119
+      },
+      {
+        "label": "250g",
+        "price": 189,
+        "mrp": 229
+      },
+      {
+        "label": "500g",
+        "price": 379,
+        "mrp": 449
+      },
+      {
+        "label": "1kg",
+        "price": 749,
+        "mrp": 879
+      }
+    ],
+    "inStock": true,
+    "active": true
+  },
+  {
+    "id": 43,
+    "name": "Idli Chutney Powder (ఇడ్లీ చట్నీ పొడి)",
+    "price": 89,
+    "mrp": 109,
+    "category": "spices",
+    "pageCategory": "spices",
+    "catLabel": "Karam Powder",
+    "img": "images/Idly Chutney Podi.Webp",
+    "emoji": "🫙",
+    "desc": "Urad dal chutney powder, great with idly, dosa and hot rice with oil.",
+    "shortDesc": "Urad dal chutney powder, great with idly, dosa and hot rice with oil.",
+    "badge": "Popular",
+    "type": "",
+    "shelf": "12 months",
+    "rating": 4.5,
+    "sold": "7K+",
+    "sizes": [
+      {
+        "label": "100g",
+        "price": 89,
+        "mrp": 109
+      },
+      {
+        "label": "250g",
+        "price": 169,
+        "mrp": 209
+      },
+      {
+        "label": "500g",
+        "price": 329,
+        "mrp": 409
+      },
+      {
+        "label": "1kg",
+        "price": 649,
+        "mrp": 799
+      }
+    ],
+    "inStock": true,
+    "active": true
+  },
+  {
+    "id": 44,
+    "name": "Sesame Chilli Powder (నువ్వుల కారం)",
+    "price": 89,
+    "mrp": 119,
+    "category": "spices",
+    "pageCategory": "spices",
+    "catLabel": "Karam Powder",
+    "img": "images/nuvula karam.Webp",
+    "emoji": "🟡",
+    "desc": "Toasted sesame seed powder with chilli — nutty, rich and fragrant.",
+    "shortDesc": "Toasted sesame seed powder with chilli — nutty, rich and fragrant.",
+    "badge": "Unique",
+    "type": "",
+    "shelf": "10 months",
+    "rating": 4.3,
+    "sold": "3K+",
+    "sizes": [
+      {
+        "label": "100g",
+        "price": 89,
+        "mrp": 119
+      },
+      {
+        "label": "250g",
+        "price": 179,
+        "mrp": 229
+      },
+      {
+        "label": "500g",
+        "price": 359,
+        "mrp": 449
+      },
+      {
+        "label": "1kg",
+        "price": 699,
+        "mrp": 879
+      }
+    ],
+    "inStock": true,
+    "active": true
+  },
+  {
+    "id": 50,
+    "name": "Rice Flour Wafers (బియ్యం పిండి వడియాలు)",
+    "price": 129,
+    "mrp": 159,
+    "category": "chips",
+    "pageCategory": "papad",
+    "catLabel": "Chips & Vadiyalu",
+    "img": "images/biyam pindi vadiyalu.Webp",
+    "emoji": "⬜",
+    "desc": "Classic sun-dried rice flour wafers — crispy, light and perfect with rice.",
+    "shortDesc": "Classic sun-dried rice flour wafers — crispy, light and perfect with rice.",
+    "badge": "Classic",
+    "type": "",
+    "shelf": "6 months",
+    "rating": 4.2,
+    "sold": "4K+",
+    "sizes": [
+      {
+        "label": "250g",
+        "price": 129,
+        "mrp": 159
+      },
+      {
+        "label": "500g",
+        "price": 259,
+        "mrp": 309
+      },
+      {
+        "label": "1kg",
+        "price": 499,
+        "mrp": 599
+      }
+    ],
+    "inStock": true,
+    "active": true
+  },
+  {
+    "id": 51,
+    "name": "Semolina Wafers (రవ్వ వడియాలు)",
+    "price": 179,
+    "mrp": 209,
+    "category": "chips",
+    "pageCategory": "papad",
+    "catLabel": "Chips & Vadiyalu",
+    "img": "images/rava vadiyalu.Webp",
+    "emoji": "🟡",
+    "desc": "Semolina sun-dried chips with subtle spices — a South Indian staple.",
+    "shortDesc": "Semolina sun-dried chips with subtle spices — a South Indian staple.",
+    "badge": "Popular",
+    "type": "",
+    "shelf": "6 months",
+    "rating": 4.3,
+    "sold": "4K+",
+    "sizes": [
+      {
+        "label": "250g",
+        "price": 179,
+        "mrp": 209
+      },
+      {
+        "label": "500g",
+        "price": 359,
+        "mrp": 419
+      },
+      {
+        "label": "1kg",
+        "price": 699,
+        "mrp": 819
+      }
+    ],
+    "inStock": true,
+    "active": true
+  },
+  {
+    "id": 52,
+    "name": "Tomato Wafers (టమాటా వడియాలు)",
+    "price": 159,
+    "mrp": 189,
+    "category": "chips",
+    "pageCategory": "papad",
+    "catLabel": "Chips & Vadiyalu",
+    "img": "images/tomato vadiyalu.Webp",
+    "emoji": "🍅",
+    "desc": "Tangy tomato-flavoured sun-dried chips — great with rice and dal.",
+    "shortDesc": "Tangy tomato-flavoured sun-dried chips — great with rice and dal.",
+    "badge": "Tangy",
+    "type": "",
+    "shelf": "6 months",
+    "rating": 4.3,
+    "sold": "4K+",
+    "sizes": [
+      {
+        "label": "250g",
+        "price": 159,
+        "mrp": 189
+      },
+      {
+        "label": "500g",
+        "price": 309,
+        "mrp": 369
+      },
+      {
+        "label": "1kg",
+        "price": 599,
+        "mrp": 719
+      }
+    ],
+    "inStock": true,
+    "active": true
+  },
+  {
+    "id": 58,
+    "name": "Beetroot Wafers (బీట్‌రూట్ వడియాలు)",
+    "price": 159,
+    "mrp": 189,
+    "category": "chips",
+    "pageCategory": "papad",
+    "catLabel": "Chips & Vadiyalu",
+    "img": "images/beetroot vadiyalu.Webp",
+    "emoji": "🟣",
+    "desc": "Beautiful ruby-red beetroot chips — naturally sweet and earthy.",
+    "shortDesc": "Beautiful ruby-red beetroot chips — naturally sweet and earthy.",
+    "badge": "New",
+    "type": "new",
+    "shelf": "6 months",
+    "rating": 4.1,
+    "sold": "2K+",
+    "sizes": [
+      {
+        "label": "250g",
+        "price": 159,
+        "mrp": 189
+      },
+      {
+        "label": "500g",
+        "price": 309,
+        "mrp": 369
+      },
+      {
+        "label": "1kg",
+        "price": 599,
+        "mrp": 719
+      }
+    ],
+    "inStock": true,
+    "active": true
+  },
+  {
+    "id": 59,
+    "name": "Carrot Wafers (క్యారెట్ వడియాలు)",
+    "price": 139,
+    "mrp": 189,
+    "category": "chips",
+    "pageCategory": "papad",
+    "catLabel": "Chips & Vadiyalu",
+    "img": "images/carrat vadiyalu.Webp",
+    "emoji": "🥕",
+    "desc": "Lightly spiced carrot sun-dried chips — wholesome and crunchy.",
+    "shortDesc": "Lightly spiced carrot sun-dried chips — wholesome and crunchy.",
+    "badge": "Healthy",
+    "type": "",
+    "shelf": "6 months",
+    "rating": 4.2,
+    "sold": "3K+",
+    "sizes": [
+      {
+        "label": "250g",
+        "price": 139,
+        "mrp": 189
+      },
+      {
+        "label": "500g",
+        "price": 279,
+        "mrp": 369
+      },
+      {
+        "label": "1kg",
+        "price": 549,
+        "mrp": 719
+      }
+    ],
+    "inStock": true,
+    "active": true
+  },
+  {
+    "id": 70,
+    "name": "Boondi Mixture (బూందీ మిక్చర్)",
+    "price": 109,
+    "mrp": 129,
+    "category": "snacks",
+    "pageCategory": "snacks",
+    "catLabel": "Hot Snack",
+    "img": "images/bundhe.Webp",
+    "emoji": "🟡",
+    "desc": "Crunchy chickpea flour boondi tossed with spiced mixture, peanuts and sev.",
+    "shortDesc": "Crunchy chickpea flour boondi tossed with spiced mixture, peanuts and sev.",
+    "badge": "Popular",
+    "type": "",
+    "shelf": "3 months",
+    "rating": 4.4,
+    "sold": "5K+",
+    "sizes": [
+      {
+        "label": "250g",
+        "price": 109,
+        "mrp": 129
+      },
+      {
+        "label": "500g",
+        "price": 209,
+        "mrp": 249
+      },
+      {
+        "label": "1kg",
+        "price": 399,
+        "mrp": 479
+      }
+    ],
+    "inStock": true,
+    "active": true
+  },
+  {
+    "id": 71,
+    "name": "Rice Crackers (చెక్కలు)",
+    "price": 89,
+    "mrp": 129,
+    "category": "snacks",
+    "pageCategory": "snacks",
+    "catLabel": "Hot Snack",
+    "img": "images/Chekkalu (Saggubiyyam).Webp",
+    "emoji": "⬜",
+    "desc": "Crispy sago/rice flour cookies — a classic Andhra teatime snack.",
+    "shortDesc": "Crispy sago/rice flour cookies — a classic Andhra teatime snack.",
+    "badge": "Classic",
+    "type": "",
+    "shelf": "3 months",
+    "rating": 4.3,
+    "sold": "4K+",
+    "sizes": [
+      {
+        "label": "250g",
+        "price": 89,
+        "mrp": 129
+      },
+      {
+        "label": "500g",
+        "price": 179,
+        "mrp": 249
+      },
+      {
+        "label": "1kg",
+        "price": 349,
+        "mrp": 479
+      }
+    ],
+    "inStock": true,
+    "active": true
+  },
+  {
+    "id": 72,
+    "name": "Chakaralu (చక్కరాలు)",
+    "price": 109,
+    "mrp": 129,
+    "category": "snacks",
+    "pageCategory": "snacks",
+    "catLabel": "Hot Snack",
+    "img": "images/chakaralu.Webp",
+    "emoji": "🟤",
+    "desc": "Traditional urad and chana dal crispy rings — crunchy and savoury.",
+    "shortDesc": "Traditional urad and chana dal crispy rings — crunchy and savoury.",
+    "badge": "Traditional",
+    "type": "",
+    "shelf": "3 months",
+    "rating": 4.3,
+    "sold": "3K+",
+    "sizes": [
+      {
+        "label": "250g",
+        "price": 109,
+        "mrp": 129
+      },
+      {
+        "label": "500g",
+        "price": 209,
+        "mrp": 249
+      },
+      {
+        "label": "1kg",
+        "price": 399,
+        "mrp": 479
+      }
+    ],
+    "inStock": true,
+    "active": true
+  },
+  {
+    "id": 73,
+    "name": "Gram Flour Laddu (లడ్డూ)",
+    "price": 109,
+    "mrp": 129,
+    "category": "snacks",
+    "pageCategory": "snacks",
+    "catLabel": "Sweet",
+    "img": "images/laddu.Webp",
+    "emoji": "🟠",
+    "desc": "Soft round sweet made with besan or boondi — a festive favourite.",
+    "shortDesc": "Soft round sweet made with besan or boondi — a festive favourite.",
+    "badge": "Sweet",
+    "type": "sweet",
+    "shelf": "2 months",
+    "rating": 4.5,
+    "sold": "6K+",
+    "sizes": [
+      {
+        "label": "250g",
+        "price": 109,
+        "mrp": 129
+      },
+      {
+        "label": "500g",
+        "price": 209,
+        "mrp": 249
+      },
+      {
+        "label": "1kg",
+        "price": 399,
+        "mrp": 479
+      }
+    ],
+    "inStock": true,
+    "active": true
+  },
+  {
+    "id": 74,
+    "name": "Shell Shaped Sweet (గవ్వలు)",
+    "price": 119,
+    "mrp": 129,
+    "category": "snacks",
+    "pageCategory": "snacks",
+    "catLabel": "Sweet",
+    "img": "images/Gavvalu.Webp",
+    "emoji": "🐚",
+    "desc": "Shell-shaped crispy sweet snack made from maida with jaggery syrup.",
+    "shortDesc": "Shell-shaped crispy sweet snack made from maida with jaggery syrup.",
+    "badge": "Traditional",
+    "type": "sweet",
+    "shelf": "3 months",
+    "rating": 4.3,
+    "sold": "4K+",
+    "sizes": [
+      {
+        "label": "250g",
+        "price": 119,
+        "mrp": 129
+      },
+      {
+        "label": "500g",
+        "price": 229,
+        "mrp": 249
+      },
+      {
+        "label": "1kg",
+        "price": 449,
+        "mrp": 479
+      }
+    ],
+    "inStock": true,
+    "active": true
+  },
+  {
+    "id": 75,
+    "name": "Crescent Sweet (కాజాలు)",
+    "price": 109,
+    "mrp": 129,
+    "category": "snacks",
+    "pageCategory": "snacks",
+    "catLabel": "Sweet",
+    "img": "images/kajalu.Webp",
+    "emoji": "🌙",
+    "desc": "Crescent moon-shaped crispy sweet — light and delicately sweet.",
+    "shortDesc": "Crescent moon-shaped crispy sweet — light and delicately sweet.",
+    "badge": "Festive",
+    "type": "sweet",
+    "shelf": "3 months",
+    "rating": 4.2,
+    "sold": "3K+",
+    "sizes": [
+      {
+        "label": "250g",
+        "price": 109,
+        "mrp": 129
+      },
+      {
+        "label": "500g",
+        "price": 209,
+        "mrp": 249
+      },
+      {
+        "label": "1kg",
+        "price": 399,
+        "mrp": 479
+      }
+    ],
+    "inStock": true,
+    "active": true
+  },
+  {
+    "id": 76,
+    "name": "Sweet Boondi (మిఠాయి బూందీ)",
+    "price": 129,
+    "mrp": 159,
+    "category": "snacks",
+    "pageCategory": "snacks",
+    "catLabel": "Sweet",
+    "img": "images/Mithai Boondi.Webp",
+    "emoji": "🟠",
+    "desc": "Sweet saffron-infused boondi — tiny sugar-coated pearls of joy.",
+    "shortDesc": "Sweet saffron-infused boondi — tiny sugar-coated pearls of joy.",
+    "badge": "Sweet",
+    "type": "sweet",
+    "shelf": "2 months",
+    "rating": 4.4,
+    "sold": "5K+",
+    "sizes": [
+      {
+        "label": "250g",
+        "price": 129,
+        "mrp": 159
+      },
+      {
+        "label": "500g",
+        "price": 259,
+        "mrp": 309
+      },
+      {
+        "label": "1kg",
+        "price": 499,
+        "mrp": 599
+      }
+    ],
+    "inStock": true,
+    "active": true
+  },
+  {
+    "id": 77,
+    "name": "Roasted Gram Laddu (సున్నుండలు)",
+    "price": 209,
+    "mrp": 239,
+    "category": "snacks",
+    "pageCategory": "snacks",
+    "catLabel": "Sweet",
+    "img": "images/sununda.Webp",
+    "emoji": "🌙",
+    "desc": "Traditional Andhra sweet balls made with roasted gram flour and jaggery.",
+    "shortDesc": "Traditional Andhra sweet balls made with roasted gram flour and jaggery.",
+    "badge": "Festive",
+    "type": "sweet",
+    "shelf": "2 months",
+    "rating": 4.3,
+    "sold": "3K+",
+    "sizes": [
+      {
+        "label": "250g",
+        "price": 209,
+        "mrp": 239
+      },
+      {
+        "label": "500g",
+        "price": 409,
+        "mrp": 479
+      },
+      {
+        "label": "1kg",
+        "price": 799,
+        "mrp": 949
+      }
+    ],
+    "inStock": true,
+    "active": true
+  },
+  {
+    "id": 78,
+    "name": "Sesame Laddu (నువ్వుల లడ్డూ)",
+    "price": 159,
+    "mrp": 189,
+    "category": "snacks",
+    "pageCategory": "snacks",
+    "catLabel": "Sweet",
+    "img": "images/nuvula laddu.Webp",
+    "emoji": "🟠",
+    "desc": "Traditional sesame seed laddu — nutty, sweet and nutritious.",
+    "shortDesc": "Traditional sesame seed laddu — nutty, sweet and nutritious.",
+    "badge": "Sweet",
+    "type": "sweet",
+    "shelf": "2 months",
+    "rating": 4.4,
+    "sold": "4K+",
+    "sizes": [
+      {
+        "label": "250g",
+        "price": 159,
+        "mrp": 189
+      },
+      {
+        "label": "500g",
+        "price": 309,
+        "mrp": 369
+      },
+      {
+        "label": "1kg",
+        "price": 599,
+        "mrp": 719
+      }
+    ],
+    "inStock": true,
+    "active": true
+  },
+  {
+    "id": 79,
+    "name": "Rice Flour Sweet (చలిమిడి)",
+    "price": 179,
+    "mrp": 229,
+    "category": "snacks",
+    "pageCategory": "snacks",
+    "catLabel": "Sweet",
+    "img": "images/salimidi.Webp",
+    "emoji": "🟡",
+    "desc": "Traditional Andhra rice flour sweet with coconut — soft and aromatic.",
+    "shortDesc": "Traditional Andhra rice flour sweet with coconut — soft and aromatic.",
+    "badge": "Classic",
+    "type": "sweet",
+    "shelf": "2 months",
+    "rating": 4.3,
+    "sold": "3K+",
+    "sizes": [
+      {
+        "label": "250g",
+        "price": 179,
+        "mrp": 229
+      },
+      {
+        "label": "500g",
+        "price": 359,
+        "mrp": 449
+      },
+      {
+        "label": "1kg",
+        "price": 699,
+        "mrp": 879
+      }
+    ],
+    "inStock": true,
+    "active": true
+  }
 ]

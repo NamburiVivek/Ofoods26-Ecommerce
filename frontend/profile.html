@@ -360,8 +360,10 @@ function getOrders(){
 //  Home delivery: preparing → dispatched (after 2 days) → completed (after 5 days)
 // ════════════════════════════════════════════════════════════════
 function getAutoStatus(o) {
-  // If admin/server has explicitly set completed, respect it
-  if (o.status === 'completed') return 'completed';
+  // Respect explicit statuses set by Admin / server
+  if (o.status === 'completed' || o.status === 'delivered' || o.status === 'picked_up') return 'completed';
+  if (o.status === 'cancelled') return 'cancelled';
+  if (o.status === 'dispatched' || o.status === 'ready') return 'ready';
 
   const now = new Date();
   const placedDate = o.placedAt ? new Date(o.placedAt) : (o.date ? new Date(o.date) : null);

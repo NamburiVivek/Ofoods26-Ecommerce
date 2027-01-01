@@ -141,6 +141,7 @@ body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text);over
   <div class="prod-grid" id="nonveg-grid"></div>
 </div>
 
+<script src="price-sync.js"></script>
 <script>
 const VEG_ITEMS=[
   {id:1,  name:'Tomato Pickle (టమాటా పచ్చడి)',                    price:179, img:'images/tomato.Webp',                desc:'Tangy sun-dried tomato pickle with red chilli, mustard & sesame oil.',                          badge:'Popular',    type:''},
@@ -169,11 +170,14 @@ const OF={
   refreshBadge(){const el=document.getElementById('nav-badge');if(el){const n=this.cartCount();el.textContent=n;el.style.display=n>0?'flex':'none'}},
 };
 
-window.addEventListener('DOMContentLoaded',()=>{
+window.addEventListener('DOMContentLoaded',async ()=>{
   const user=OF.getUser();
   const li=document.getElementById('nav-user-li');
   if(user&&li){li.querySelector('.ni-top').textContent='Hello, '+user.name.split(' ')[0];li.querySelector('.ni-bot').textContent='Account & Orders';}
   OF.refreshBadge();
+  await loadLivePrices();
+  applyLivePricesFlat(VEG_ITEMS, 'veg-pickles');
+  applyLivePricesFlat(NONVEG_ITEMS, 'nonveg-pickles');
   render();
   
   if(location.hash==='#nonveg'){setTimeout(()=>{document.getElementById('nonveg-section').scrollIntoView({behavior:'smooth'})},300);}

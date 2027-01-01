@@ -1347,12 +1347,17 @@
     const SOUTH_STATES = [
       'andhra pradesh', 'telangana', 'karnataka', 'tamil nadu', 'kerala', 'puducherry', 'goa'
     ];
+    let _liveDeliveryCfg = null;
 
     function calcDeliveryCharge(state) {
-      if (!state) return 99;
+      const cfg = _liveDeliveryCfg || {};
+      const southList = Array.isArray(cfg.southStates) && cfg.southStates.length ? cfg.southStates : SOUTH_STATES;
+      const southCharge = cfg.southCharge !== undefined ? Number(cfg.southCharge) : 49;
+      const northCharge = cfg.northCharge !== undefined ? Number(cfg.northCharge) : 99;
+      if (!state) return northCharge;
       const key = state.trim().toLowerCase();
-      if (SOUTH_STATES.includes(key)) return 49;
-      return 99;
+      if (southList.includes(key)) return southCharge;
+      return northCharge;
     }
 
     function gp() { try { return JSON.parse(localStorage.getItem('of_prefs') || '{}') } catch { return {} } }
@@ -1371,6 +1376,23 @@
       if (!user) { location.href = 'login.html?next=Checkout.html'; return; }
       const token = localStorage.getItem('of_token');
       if (!token) { location.href = 'login.html?next=Checkout.html'; return; }
+
+      // Fetch live Admin store/delivery settings
+      try {
+        const apiBase = (location.protocol === 'file:') ? 'https://ofoods26-ecommerce.vercel.app' : '';
+        const sr = await fetch(apiBase + '/api/settings');
+        const sd = await sr.json();
+        if (sd.success && sd.settings) {
+          if (sd.settings.delivery) _liveDeliveryCfg = sd.settings.delivery;
+          if (Array.isArray(sd.settings.stores) && sd.settings.stores.length) {
+            const activeStores = sd.settings.stores.filter(s => s.active !== false);
+            if (activeStores.length) {
+              STORES.length = 0;
+              activeStores.forEach(s => STORES.push(s));
+            }
+          }
+        }
+      } catch (e) {}
 
       // Fetch all saved addresses from the API
       try {
@@ -1569,11 +1591,16 @@
     }
 
     function calcPlatformFee(sub) {
-  if (sub <= 500) return 10;
-  if (sub <= 1000) return 30;
-  if (sub <= 1500) return 50;
-  return 50;
-}
+      const cfg = _liveDeliveryCfg || {};
+      const t1Max = cfg.platformFeeTier1Max ?? 500;
+      const t1Amt = cfg.platformFeeTier1Amt ?? 10;
+      const t2Max = cfg.platformFeeTier2Max ?? 1000;
+      const t2Amt = cfg.platformFeeTier2Amt ?? 30;
+      const t3Amt = cfg.platformFeeTier3Amt ?? 50;
+      if (sub <= t1Max) return t1Amt;
+      if (sub <= t2Max) return t2Amt;
+      return t3Amt;
+    }
 
 function updateTotals() {
   if (!orderData) return;
@@ -1632,52 +1659,47 @@ function updateTotals() {
 
       if (!code) { showPromoMsg('⚠️ Please enter a promo code.', 'error'); return; }
       if (appliedPromoCode) { showPromoMsg('⚠️ Promo code already applied.', 'error'); return; }
-
-      const promo = PROMO_CODES[code];
-      if (!promo) { showPromoMsg('❌ Invalid or expired promo code.', 'error'); return; }
-
       if (hasPromoBeenUsed(code)) { showPromoMsg('❌ You have already used this promo code.', 'error'); return; }
 
-      if (promo.firstOrderOnly) {
-        // Try server-side validation first
-        const token = localStorage.getItem('of_token');
-        try {
-          const vr = await fetch('https://ofoods26-ecommerce.vercel.app/api/promo/validate', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
-            body: JSON.stringify({ code, subtotal: orderData ? (orderData.subtotal || 0) : 0 })
-          });
-          const vd = await vr.json();
-          if (!vd.valid) { showPromoMsg('❌ ' + (vd.error || 'Promo not valid'), 'error'); return; }
-          // Server returned validated discount — use it
-          discount = vd.discount;
-          appliedPromoCode = code;
-          document.getElementById('promo-input-box').style.display = 'none';
-          document.getElementById('promo-applied-box').style.display = 'block';
-          document.getElementById('co-promo-label').textContent = vd.label || promo.label;
-          toast('🎉 Promo applied! ₹' + discount + ' off.');
-          updateTotals();
-          return;
-        } catch (e) {
-          // Server unavailable — fall back to client-side check
+      const sub = orderData ? (orderData.subtotal || 0) : 0;
+      const token = localStorage.getItem('of_token');
+      const apiBase = (location.protocol === 'file:') ? 'https://ofoods26-ecommerce.vercel.app' : '';
+
+      // Always validate against live Admin-managed promo_codes table first
+      try {
+        const vr = await fetch(apiBase + '/api/promo/validate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+          body: JSON.stringify({ code, subtotal: sub })
+        });
+        const vd = await vr.json();
+        if (!vd.valid) { showPromoMsg('❌ ' + (vd.error || 'Invalid or expired promo code.'), 'error'); return; }
+        discount = vd.discount;
+        appliedPromoCode = code;
+        document.getElementById('promo-input-box').style.display = 'none';
+        document.getElementById('promo-applied-box').style.display = 'block';
+        document.getElementById('co-promo-label').textContent = vd.label || code;
+        toast('🎉 Promo applied! ₹' + discount + ' off.');
+        updateTotals();
+        return;
+      } catch (e) {
+        // Fallback if server unreachable
+        const promo = PROMO_CODES[code];
+        if (!promo) { showPromoMsg('❌ Invalid or expired promo code.', 'error'); return; }
+        if (promo.firstOrderOnly) {
           const hasOrders = await hasUserPlacedOrder();
           if (hasOrders) { showPromoMsg('❌ Promo valid only for first order.', 'error'); return; }
         }
+        discount = promo.type === 'percent'
+          ? Math.min(Math.round(sub * promo.discount / 100), promo.maxDiscount)
+          : promo.discount;
+        appliedPromoCode = code;
+        document.getElementById('promo-input-box').style.display = 'none';
+        document.getElementById('promo-applied-box').style.display = 'block';
+        document.getElementById('co-promo-label').textContent = promo.label;
+        toast('🎉 Promo applied! ₹' + discount + ' off.');
+        updateTotals();
       }
-
-      // Valid — calculate correct discount
-      const sub = orderData ? (orderData.subtotal || 0) : 0;
-      if (promo.type === 'percent') {
-        discount = Math.min(Math.round(sub * promo.discount / 100), promo.maxDiscount);
-      } else {
-        discount = promo.discount;
-      }
-      appliedPromoCode = code;
-      document.getElementById('promo-input-box').style.display = 'none';
-      document.getElementById('promo-applied-box').style.display = 'block';
-      document.getElementById('co-promo-label').textContent = promo.label;
-      toast('🎉 Promo applied! ₹' + discount + ' off.');
-      updateTotals();
     }
     const hint = document.getElementById('min-order-hint');
 if (hint) hint.style.display = sub < 500 ? 'block' : 'none';

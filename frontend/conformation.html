@@ -847,7 +847,7 @@
       let items = [];
       if (isPickup) {
         const now = new Date();
-        const isReady = now >= pickupReadyDate;
+        const isReady = now >= pickupReadyDate || order.status === 'ready' || order.status === 'picked_up' || order.status === 'completed';
         items = [
           {
             label: 'Order Placed',
@@ -863,7 +863,7 @@
           },
           {
             label: 'Ready for Pickup',
-            value: isReady ? 'Ready Now! ✅' : pickupDayLabel,
+            value: (order.status === 'picked_up' || order.status === 'completed') ? 'Picked Up ✅' : (isReady ? 'Ready Now! ✅' : pickupDayLabel),
             sub: isReady ? 'Visit the store with your Order ID' : "",
             state: isReady ? 'active' : 'pending'
           }
@@ -898,12 +898,14 @@
 
         const now = new Date();
         const hoursElapsed = (now - placedDate) / (1000 * 60 * 60);
-        if (hoursElapsed >= 48) {
+        if (hoursElapsed >= 48 || order.status === 'dispatched' || order.status === 'delivered' || order.status === 'completed') {
           items[1].state = 'active';
           items[1].value = 'Dispatched ✓';
-          items[1].sub = 'Your order is on the way!';
+          items[1].sub = order.trackingId
+            ? `${order.courierPartner || 'DTDC'} Tracking: ${order.trackingId}`
+            : 'Your order is on the way!';
         }
-        if (hoursElapsed / 24 >= 5) {
+        if (hoursElapsed / 24 >= 5 || order.status === 'delivered' || order.status === 'completed') {
           items[2].state = 'active';
           items[2].value = 'Delivered ✅';
           items[2].sub = 'Your order has been delivered!';
@@ -1088,12 +1090,15 @@ const itemsHtml = (order.items || []).map(it => {
         const token = localStorage.getItem('of_token');
         if (!token || !order || !order.id) return;
         try {
-          const r = await fetch('http://localhost:3000/api/orders/' + order.id + '/status', {
+          const apiBase = (location.protocol === 'file:') ? 'https://ofoods26-ecommerce.vercel.app' : '';
+          const r = await fetch(apiBase + '/api/orders/' + order.id + '/status', {
             headers: { 'Authorization': 'Bearer ' + token }
           });
           const d = await r.json();
           if (d.success && d.status) {
             order.status = d.status;
+            if (d.trackingId) order.trackingId = d.trackingId;
+            if (d.courierPartner) order.courierPartner = d.courierPartner;
             renderTimeline(order);
           }
         } catch (e) { }

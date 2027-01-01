@@ -226,6 +226,7 @@ body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text);over
 </div>
 
 <script src="delivery-mode.js"></script>
+<script src="price-sync.js"></script>
 <script>
 const OF={
   products:[
@@ -424,7 +425,7 @@ const inCart = cartQty > 0;
   </a>`;
 }
 
-window.addEventListener('DOMContentLoaded',()=>{
+window.addEventListener('DOMContentLoaded',async ()=>{
   // Allow browsing without login — auth is only required for cart/profile actions
   document.body.style.visibility='visible';
   const user=OF.getUser();
@@ -441,6 +442,9 @@ window.addEventListener('DOMContentLoaded',()=>{
   const params=new URLSearchParams(location.search);
   if(params.get('cat')&&CAT_TITLES[params.get('cat')])currentCat=params.get('cat');
   if(params.get('q')){searchQuery=params.get('q');document.getElementById('search-input').value=searchQuery;}
+
+  await loadLivePrices();
+  applyLivePricesFlat(OF.products, 'all');
 
   buildCatButtons();
   document.getElementById('res-title').textContent=CAT_TITLES[currentCat]||'All Products';

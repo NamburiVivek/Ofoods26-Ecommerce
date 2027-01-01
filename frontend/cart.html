@@ -848,7 +848,7 @@
       }
     }
 
-    window.addEventListener('DOMContentLoaded', () => {
+    window.addEventListener('DOMContentLoaded', async () => {
       const token = localStorage.getItem('of_token');
       if (!token) { location.href = 'login.html?next=cart.html'; return; }
       document.body.style.visibility = 'visible';
@@ -865,6 +865,10 @@
         window.addEventListener('delivery-mode-changed', function () {
           updateStoreBox();
         });
+      }
+      if (typeof loadLivePrices === 'function') {
+        await loadLivePrices();
+        applyLivePricesFlat(OF.products, 'all');
       }
       renderPage();
       const cur = document.getElementById('cur');
@@ -1007,6 +1011,7 @@
   </script>
 
   <script src="delivery-mode.js"></script>
+  <script src="price-sync.js"></script>
 </body>
 
 </html>

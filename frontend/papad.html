@@ -114,6 +114,7 @@ body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text);over
 
 <div class="prod-grid" id="prod-grid"></div>
 
+<script src="price-sync.js"></script>
 <script>
 const ITEMS=[
   {id:50, name:'Rice Flour Wafers (బియ్యం పిండి వడియాలు)', price:129,  img:'images/biyam pindi vadiyalu.Webp', desc:'Classic sun-dried rice flour wafers — crispy, light and perfect with rice.', badge:'Classic', type:''},
@@ -131,13 +132,14 @@ const OF={
   refreshBadge(){const el=document.getElementById('nav-badge');if(el){const n=this.cartCount();el.textContent=n;el.style.display=n>0?'flex':'none'}},
 };
 
-window.addEventListener('DOMContentLoaded',()=>{
+window.addEventListener('DOMContentLoaded',async ()=>{
   const user=OF.getUser();
   const li=document.getElementById('nav-user-li');
   if(user&&li){li.querySelector('.ni-top').textContent='Hello, '+user.name.split(' ')[0];li.querySelector('.ni-bot').textContent='Account & Orders';}
   OF.refreshBadge();
+  await loadLivePrices();
+  applyLivePricesFlat(ITEMS, 'chips');
   render();
-  
 });
 function render(qOverride){
   const q=(qOverride||'').toLowerCase().trim();
